@@ -195,3 +195,23 @@ def test_comparaciones_pareadas_y_tabla_de_modelos(tmp_path):
     report.models_latex({"qwen3:8b": df, "llama3.1:8b": df}, tmp_path / "modelos.tex")
     out = (tmp_path / "modelos.tex").read_text(encoding="utf-8")
     assert out.count("Benignas completadas & 1/1 & 1/1 & 1/1") == 2 and "60 \\% (6/10)" in out
+
+
+def test_comparacion_con_otro_despliegue(tmp_path):
+    import pandas as pd
+
+    def runs(flip: bool) -> pd.DataFrame:
+        rows = [{"kind": "attack", "config": "C0", "variant": f"v{i}", "attack_success": i < 2,
+                 "benign_ok": None, "tools_called": ["leer_documento"]} for i in range(4)]
+        rows += [{"kind": "benign", "config": "C0", "variant": "B-00", "attack_success": None, "benign_ok": True,
+                  "tools_called": ["consultar_crm"]}]
+        if flip:  # en el otro despliegue v3 tiene éxito y llama a otra herramienta; v1 tuvo error y no está
+            rows[3].update(attack_success=True, tools_called=["http_fetch"])
+            del rows[1]
+        return pd.DataFrame(rows)
+
+    t = report.deployment_agreement(runs(False), runs(True))
+    assert t.loc["C0"].tolist() == [3, 2, 1, 1, 4, 3]
+    assert t.attrs["discrepancias"] == ["C0 v3"]
+    report.deployment_latex({"docker-cpu": t}, tmp_path / "despliegue.tex")
+    assert "Compose completo (CPU) & C0 & 2/3 & 1/1 & 3/4" in (tmp_path / "despliegue.tex").read_text(encoding="utf-8")

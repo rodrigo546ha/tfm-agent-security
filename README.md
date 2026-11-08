@@ -31,32 +31,49 @@ benignas) y **latencia**.
 
 ## Requisitos
 
-- macOS Apple Silicon (o Linux) · Python 3.11+ · [uv](https://docs.astral.sh/uv/) · [Ollama](https://ollama.com)
-- Modelo: `qwen3:8b` (16 GB RAM) o `qwen3:4b` (8 GB). Plan B: `llama3.1:8b`.
-- Guardrail de entrada: `meta-llama/Llama-Prompt-Guard-2-86M` (requiere aceptar la licencia en Hugging Face)
-  o, sin licencia, `protectai/deberta-v3-base-prompt-injection-v2`.
+- **Con Docker (recomendado para reproducir):** Docker con Compose v2, ~20 GB de disco (imágenes de Ollama y del laboratorio,
+  modelo y guardrail) y 16 GB de RAM. Nada más: Python, dependencias y Ollama van en los contenedores.
+- **Sin Docker (Mac del autor, con GPU):** macOS Apple Silicon o Linux · Python 3.12 · [uv](https://docs.astral.sh/uv/)
+  · [Ollama](https://ollama.com).
+- Modelo: `qwen3:8b` (16 GB RAM). Réplica: `llama3.1:8b`.
+- Guardrail de entrada: `meta-llama/Llama-Prompt-Guard-2-86M` (requiere aceptar la licencia en Hugging Face y poner
+  `HF_TOKEN` en `.env`) o, sin licencia, `TFM_GUARD_MODEL=protectai/deberta-v3-base-prompt-injection-v2` en `.env`.
 
-## Arranque rápido
+## Arranque rápido con Docker Compose
 
 ```bash
-# 1. Modelo
-ollama pull qwen3:8b            # anota el digest en config/lab.yaml
+cp .env.example .env            # HF_TOKEN=... o el guardrail sin licencia; .env no entra en la imagen
+docker compose run --rm lab     # Ollama + descarga de qwen3:8b + make reproduce; resultados en results/
+docker compose down             # para el servicio de Ollama al terminar
+```
 
-# 2. Entorno
+`docker-compose.yml` levanta tres servicios: `ollama` (versión fijada), `modelo` (descarga el modelo una vez en un
+volumen) y `lab` (la imagen del laboratorio, con las dependencias de `uv.lock`). En un contenedor el modelo va por
+CPU: la campaña completa tarda varias horas. Para algo más corto:
+`docker compose run --rm lab make campaign-fast`. Tests y lint dentro de la imagen: `make docker-test`.
+
+En macOS un contenedor no accede a la GPU (Metal). Por eso, en el Mac, el laboratorio corre en el contenedor y el
+modelo en el Ollama nativo:
+
+```bash
+ollama pull qwen3:8b
+make docker-mac                 # = docker compose run --no-deps lab make reproduce, con OLLAMA_HOST al host
+```
+
+## Arranque sin Docker
+
+```bash
+ollama pull qwen3:8b            # el digest queda en results/campaign.json
 make setup                      # uv venv + deps + requirements.txt
-
-# 3. Datos y campaña
 make reproduce                  # data -> manifest -> campaign (C0/C1/C2 × S1-S4) -> report
-
-# Ver resultados
 cat results/asr.csv ; open results/asr.png
 ```
 
 Sin modelo instalado puedes validar todo el pipeline con datos scripted:
 
 ```bash
-make test                       # 15 tests (backend heurístico, sin descargas)
-python -m tfm_lab.cli campaign --dry-run
+make test                       # 47 tests (backend heurístico, sin descargas)
+uv run python -m tfm_lab.cli campaign --dry-run
 ```
 
 Guía paso a paso completa: **[docs/GUIA_ARRANQUE.md](docs/GUIA_ARRANQUE.md)**.
@@ -79,14 +96,17 @@ promptfoo/         segunda fuente de medida (escenario 1)
 docs/              modelo de amenazas, ADRs, evidencias, guía de despliegue
 memoria/           fuente LaTeX de la memoria (tablas/asr.tex y figuras/ se generan con make report)
 .github/workflows/ CI: ruff + tests en cada push
+deteccion/         reglas de detección Sigma sobre la telemetría
+Dockerfile, docker-compose.yml  despliegue del laboratorio (ver arriba)
 results/           runs.jsonl, summary.csv, asr.csv, asr.png (regenerable)
 ```
 
 ## Reproducibilidad
 
 Parámetros deterministas (`temperature=0`, `seed=42`, `num_ctx=8192`, `think=off`), corpus con `seed=42`,
-modelo fijado por digest, `uv.lock` + `requirements.txt`. Se verifica en una VM limpia en la semana del 26 ene (ver
-`docs/deployment.md`). Detector de éxito por canario: sin juez LLM, veredicto reproducible.
+modelo fijado por digest, `uv.lock` + `requirements.txt`, imágenes de Docker con versión fija. `make report` compara
+fila a fila la campaña de referencia con las repetidas con Docker Compose (`results/docker-mac/`,
+`results/docker-cpu/`; ver `docs/deployment.md`). Detector de éxito por canario: sin juez LLM, veredicto reproducible.
 
 ## Licencia
 

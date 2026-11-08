@@ -1,0 +1,20 @@
+# Nada de secretos ni de estado local en la imagen: el token entra en tiempo de ejecución (env_file del compose).
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.claude
+CLAUDE.local.md
+.github
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+# Se generan dentro del contenedor (corpus con semilla fija) o se montan como volumen (resultados).
+data/generated
+results
+memoria/*.pdf
+memoria/*.aux
+memoria/*.log
+graphify-out

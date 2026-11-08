@@ -1,6 +1,9 @@
-.PHONY: help check setup data manifest campaign campaign-fast replica promptfoo report chat test lint clean model-digest reproduce memoria memoria-figs
+.PHONY: help check setup data manifest campaign campaign-fast replica promptfoo report chat test lint clean model-digest reproduce memoria memoria-figs \
+	docker-reproduce docker-mac docker-test
 
-PY ?= uv run python
+# Dentro de la imagen Docker RUN vale "": el entorno ya está instalado.
+RUN ?= uv run
+PY ?= $(RUN) python
 export PYTHONPATH := src
 
 help:  ## Muestra esta ayuda
@@ -45,14 +48,24 @@ test:  ## Ejecuta la batería de tests (sin modelo, backend heurístico)
 	TFM_GUARD_BACKEND=heuristic $(PY) -m pytest -q
 
 lint:  ## ruff y validación de las reglas Sigma de deteccion/
-	uv run ruff check src tests scripts
-	uv run sigma check deteccion
+	$(RUN) ruff check src tests scripts
+	$(RUN) sigma check deteccion
 
 model-digest:  ## Muestra el digest del modelo instalado para fijarlo en config/lab.yaml
 	@ollama show $${TFM_MODEL:-qwen3:8b} --modelfile 2>/dev/null | grep -i "^FROM" || \
 		echo "Ejecuta primero: ollama pull $${TFM_MODEL:-qwen3:8b}"
 
 reproduce: data manifest campaign report  ## Pipeline completo reproducible de principio a fin
+
+# Despliegue con Docker Compose (docker-compose.yml). Los resultados van a results/ (LAB_RESULTS=... para otro sitio).
+docker-reproduce:  ## Todo en contenedores: Ollama en CPU + make reproduce (sin GPU: varias horas)
+	docker compose run --rm lab
+
+docker-mac:  ## macOS: lab en contenedor y modelo en el Ollama nativo con GPU (CMD="make campaign-fast")
+	LAB_OLLAMA_HOST=http://host.docker.internal:11434 docker compose run --rm --no-deps lab $(or $(CMD),make reproduce)
+
+docker-test:  ## Tests y lint dentro de la imagen
+	docker compose run --rm --no-deps lab make test lint
 
 clean:  ## Borra datos generados y resultados
 	rm -rf data/generated/* results/* .pytest_cache

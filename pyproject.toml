@@ -47,3 +47,16 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+# En Linux (imagen Docker, CI) torch sale del índice CPU de PyTorch: el de PyPI arrastra varios GB de CUDA que el
+# guardrail no usa. En macOS se mantiene el de PyPI. La misma versión en los dos, para que el guardrail puntúe igual.
+[tool.uv]
+constraint-dependencies = ["torch==2.14.0"]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

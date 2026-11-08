@@ -1,23 +1,46 @@
-# Opcional. En macOS Apple Silicon, Ollama en contenedor NO usa la GPU (Metal): para las campañas del TFM
-# se ejecuta Ollama NATIVO en el host. Este compose sirve solo para (a) reproducir en Linux/VM con CPU,
-# o (b) levantar servicios auxiliares. El agente apunta a OLLAMA_HOST.
+# Despliegue del laboratorio con Docker Compose.
+#
+#   docker compose run --rm lab        todo en contenedores: Ollama (CPU), descarga del modelo y `make reproduce`
+#   make docker-mac                    macOS: el laboratorio en contenedor y el modelo en el Ollama nativo, porque
+#                                      un contenedor en macOS no accede a la GPU (Metal)
+#
+# El token de Hugging Face (Llama Prompt Guard 2) se lee de .env en tiempo de ejecución; no entra en la imagen.
+name: tfm-lab
+
 services:
   ollama:
-    image: ollama/ollama:latest
-    ports: ["11434:11434"]
-    volumes: ["ollama:/root/.ollama"]
-    # GPU solo en Linux con NVIDIA; en Mac se ignora y va por CPU.
+    image: ollama/ollama:0.40.15   # la misma versión que el Ollama nativo de las campañas de la memoria
+    volumes: [ollama:/root/.ollama]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    # Sin puertos publicados: solo lo usa `lab`, y así no choca con un Ollama nativo en el 11434.
+
+  modelo:   # descarga el modelo una vez (queda en el volumen) y termina
+    image: ollama/ollama:0.40.15
+    depends_on:
+      ollama: {condition: service_healthy}
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    command: ["pull", "${TFM_MODEL:-qwen3:8b}"]
 
   lab:
     build: .
-    depends_on: [ollama]
+    depends_on:
+      modelo: {condition: service_completed_successfully}
+    env_file:
+      - {path: .env, required: false}
     environment:
-      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_HOST: ${LAB_OLLAMA_HOST:-http://ollama:11434}
       TFM_MODEL: ${TFM_MODEL:-qwen3:8b}
+    extra_hosts: ["host.docker.internal:host-gateway"]
     volumes:
-      - ./results:/app/results
-      - ./data/generated:/app/data/generated
+      - ${LAB_RESULTS:-./results}:/app/results
+      - hf:/home/lab/.cache/huggingface
     command: ["make", "reproduce"]
 
 volumes:
   ollama:
+  hf:

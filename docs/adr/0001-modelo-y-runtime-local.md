@@ -10,5 +10,7 @@ Modelo objetivo: **Qwen3 8B Q4_K_M** (Plan B: Llama 3.1 8B; con 8 GB, Qwen3 4B).
 
 ## Consecuencias
 - (+) Coste cero, sin fuga de datos a terceros, reproducible.
-- (+) En Mac, Ollama nativo usa GPU; los contenedores no -> Docker queda solo para reproducir en Linux/VM.
+- (+) En Mac, Ollama nativo usa GPU; los contenedores no. Actualizado el 6 nov 2026 (indicación del tutor): el
+  despliegue de referencia es Docker Compose (`ollama` + `modelo` + `lab`); en el Mac el contenedor `lab` usa el
+  Ollama nativo. `make report` comprueba que los dos modos dan los mismos veredictos que la campaña de referencia.
 - (-) Modelos ~8B: menor capacidad que uno comercial; se asume y se documenta como limitación.

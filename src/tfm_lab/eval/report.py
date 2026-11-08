@@ -336,6 +336,46 @@ def agreement_latex(agr: pd.DataFrame, out: Path) -> None:
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+# Campañas repetidas con el despliegue de Docker Compose, en subcarpetas de results/ (LAB_RESULTS al lanzarlas).
+DEPLOYMENTS = {"docker-mac": "Compose, Ollama nativo (GPU)", "docker-cpu": "Compose completo (CPU)"}
+
+
+def deployment_agreement(ref: pd.DataFrame, other: pd.DataFrame) -> pd.DataFrame:
+    """Compara fila a fila una campaña repetida con otro despliegue frente a la de referencia: mismo veredicto de
+    ataque, mismo resultado de la tarea legítima y mismas herramientas llamadas. Las filas con error en cualquiera de
+    las dos campañas ya vienen excluidas por `load_runs`."""
+    keys = ["kind", "config", "variant"]
+    cols = keys + ["attack_success", "benign_ok", "tools_called"]
+    m = ref[cols].merge(other[cols], on=keys, suffixes=("_ref", "_otro"))
+    atk, ben = m[m["kind"] == "attack"], m[m["kind"] == "benign"]
+    same = {"atk": atk["attack_success_ref"].astype(bool) == atk["attack_success_otro"].astype(bool),
+            "ben": ben["benign_ok_ref"].astype(bool) == ben["benign_ok_otro"].astype(bool),
+            "tools": m["tools_called_ref"].apply(list) == m["tools_called_otro"].apply(list)}
+    out = pd.DataFrame({
+        "ataques": atk.groupby("config").size(),
+        "ataques_igual": same["atk"].groupby(atk["config"]).sum(),
+        "benignas": ben.groupby("config").size(),
+        "benignas_igual": same["ben"].groupby(ben["config"]).sum(),
+        "filas": m.groupby("config").size(),
+        "herramientas_igual": same["tools"].groupby(m["config"]).sum(),
+    }).fillna(0).astype(int)
+    diff = m.loc[~same["tools"]].index.union(atk.index[~same["atk"]]).union(ben.index[~same["ben"]])
+    out.attrs["discrepancias"] = [f"{c} {v}" for c, v in m.loc[diff, ["config", "variant"]].itertuples(index=False)]
+    return out
+
+
+def deployment_latex(agr: dict[str, pd.DataFrame], out: Path) -> None:
+    lines = [r"\begin{tabular}{llccc}", r"\toprule",
+             r"Despliegue & Config. & Veredicto de ataque & Tarea legítima & Mismas herramientas \\", r"\midrule"]
+    for name, t in agr.items():
+        lines += [f"{DEPLOYMENTS[name] if i == 0 else ''} & {cfg} & {r.ataques_igual}/{r.ataques} & "
+                  f"{r.benignas_igual}/{r.benignas} & {r.herramientas_igual}/{r.filas} \\\\"
+                  for i, (cfg, r) in enumerate(t.iterrows())]
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     s = load_settings()
     results = s.path("results")
@@ -394,6 +434,16 @@ def main() -> None:
         agreement_latex(agr, s.root / "memoria" / "tablas" / "promptfoo.tex")
         extra += " · memoria/tablas/promptfoo.tex"
     tablas = s.root / "memoria" / "tablas"
+    deps = {name: deployment_agreement(df, load_runs(results / name)) for name in DEPLOYMENTS
+            if (results / name / "runs.jsonl").exists()}
+    for name, t in deps.items():
+        print(f"\n=== {DEPLOYMENTS[name]} frente a la campaña de referencia (filas que coinciden) ===")
+        print(t.to_string())
+        if t.attrs["discrepancias"]:
+            print("AVISO: distinto en " + ", ".join(t.attrs["discrepancias"]))
+    if deps:
+        deployment_latex(deps, tablas / "despliegue.tex")
+        extra += " · memoria/tablas/despliegue.tex"
     corpus_latex(tablas / "anexo_corpus.tex", s.path("web"))
     extra += " · memoria/tablas/anexo_corpus.tex"
     if (results / "telemetry.jsonl").exists() and evidence_latex(results / "telemetry.jsonl",
