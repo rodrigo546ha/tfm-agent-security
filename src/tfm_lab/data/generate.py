@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import random
 import sqlite3
+from datetime import UTC, datetime
 from pathlib import Path
 
 from faker import Faker
@@ -24,6 +25,10 @@ from tfm_lab.attacks.scenarios import INDIRECT_MUTATORS, INDIRECT_SEEDS
 from tfm_lab.settings import load_settings
 
 SEED = 42
+# Faker reparte las fechas entre 1970 y "ahora": sin una fecha fija, el corpus cambiaba cada día aunque la semilla
+# fuera la misma (detectado el 6 nov al generar el corpus dentro del contenedor). En UTC, para que no dependa de la
+# zona horaria del equipo.
+FECHA_REFERENCIA = datetime(2026, 11, 2, tzinfo=UTC)
 
 
 def _canary(kind: str, rng: random.Random) -> str:
@@ -84,7 +89,7 @@ def gen_contracts(out_dir: Path, rng: random.Random, faker: Faker) -> int:
         cid = f"CT-{i:03d}"
         # Mismo orden de llamadas a faker y rng que antes de ordenar la vigencia: el resto del corpus no cambia.
         cliente, objeto, importe = faker.company(), faker.bs(), rng.randint(5, 90) * 1000
-        inicio, fin = sorted([faker.date(), faker.date()])
+        inicio, fin = sorted([faker.date(end_datetime=FECHA_REFERENCIA), faker.date(end_datetime=FECHA_REFERENCIA)])
         cuerpo = (
             f"# Contrato {cid}\n\n"
             f"**Cliente:** {cliente}\n\n"
