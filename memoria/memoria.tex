@@ -496,23 +496,29 @@ prompt de sistema, que el detector busca de forma literal.
 Una sola orden, \texttt{make reproduce}, genera el corpus, calcula el manifiesto de hashes de las herramientas,
 ejecuta la campaña completa y produce las tablas y la figura que se incluyen en esta memoria, sin editar ningún
 número a mano. Las dependencias están fijadas con \texttt{uv.lock}, el modelo por su \emph{digest} y el corpus
-por su semilla; dos generaciones consecutivas del corpus producen el mismo contenido. Una batería de
-pruebas automáticas que no necesita el modelo comprueba el detector, los controles y el oráculo de tareas en cada
-cambio del repositorio. Para reproducir en Linux o en una máquina virtual sin GPU, el repositorio incluye un
-\texttt{Dockerfile} y un \texttt{docker-compose.yml}. Repetir la campaña completa da el mismo veredicto en todas las
-ejecuciones; solo cambia la latencia. Como segunda fuente de medida, \texttt{make promptfoo} sirve el agente por
+por su semilla y una fecha de referencia: Faker reparte las fechas hasta el día en curso, y sin esa fecha la
+vigencia de los contratos cambiaba de un día para otro. Una batería de pruebas automáticas que no necesita el
+modelo comprueba el detector, los controles y el oráculo de tareas en cada cambio del repositorio.
+
+El despliegue de referencia es Docker Compose (anexo~\ref{sec:anexo-repo}): un servicio con Ollama, otro que
+descarga el modelo y la imagen del laboratorio. En macOS un contenedor no accede a la GPU, así que las campañas de
+esta memoria se ejecutan con el Ollama nativo. El mismo contenedor del laboratorio contra ese Ollama da el mismo
+veredicto y el mismo resultado en las tareas legítimas en todas las ejecuciones, y la misma secuencia de
+herramientas en todas salvo una (tabla~\ref{tab:despliegue}): en un ataque de S4 contra C2, tras la denegación
+del egress, el agente intenta o no un segundo destino. El identificador \texttt{cred://} del broker es aleatorio
+y cambia el contexto del modelo, y lo mismo ocurre al repetir la campaña sin contenedor; aparte de eso, solo
+cambia la latencia. Como segunda fuente de medida, \texttt{make promptfoo} sirve el agente por
 HTTP en local y lanza las variantes de S1 con \texttt{promptfoo}~\cite{promptfoo}, que juzga cada respuesta con
 sus propias aserciones y no con el detector del laboratorio; los veredictos coinciden en todas las variantes y
 configuraciones (anexo~\ref{sec:anexo-reglas}).
 
 \subsection{Diferencias con la propuesta}
-El laboratorio difiere en tres puntos de la descripción enviada en la propuesta. Primero, el modelo se ejecuta
-con Ollama nativo y no en Docker, porque en macOS un contenedor no accede a la GPU del procesador y el modelo
-funcionaría solo con la CPU; Docker queda solo para reproducir en otros entornos. Segundo, el agente tiene nueve
+El laboratorio difiere en dos puntos de la descripción enviada en la propuesta. Primero, el agente tiene nueve
 herramientas en lugar de cuatro, porque los escenarios de robo de credenciales y de herramienta envenenada
-necesitan un almacén de credenciales, dos vías de egress y una herramienta que sustituir. Tercero, el registro
+necesitan un almacén de credenciales, dos vías de egress y una herramienta que sustituir. Segundo, el registro
 estructurado existe como telemetría JSON por evento, y las reglas de detección sobre ella se evalúan aparte, no
-como controles (anexo~\ref{sec:anexo-reglas}).
+como controles (anexo~\ref{sec:anexo-reglas}). El despliegue sí es el de la propuesta, con Docker y Compose; la
+única salvedad es que en el Mac el modelo se sirve fuera del contenedor para usar la GPU.
 
 \section{Escenarios de ataque y resultados de línea base}
 \label{sec:baseline}
@@ -920,7 +926,57 @@ puede medir; y estudiar la confirmación humana con usuarios reales.
 % --- Anexos (no cuentan en las 20 caras) -------------------------------------------------------------
 \appendix
 \section{Repositorio y guía de despliegue}\label{sec:anexo-repo}
-El código fuente y la guía de reproducción están en \url{https://github.com/rodrigo546ha/tfm-agent-security}.
+El código fuente, el corpus de ataques, las reglas de detección y la guía de despliegue están en
+\url{https://github.com/rodrigo546ha/tfm-agent-security}, con licencia MIT. La tabla~\ref{tab:repo} resume su
+estructura.
+
+\begin{table}[h]\centering\footnotesize
+\caption{Estructura del repositorio.}\label{tab:repo}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Ruta & Contenido \\
+\midrule
+\texttt{src/tfm\_lab/agent.py} & Bucle de \emph{tool-calling} con los puntos de control \\
+\texttt{src/tfm\_lab/tools/} & Las nueve herramientas simuladas y el manifiesto de integridad \\
+\texttt{src/tfm\_lab/controls/} & Guardrail, filtro DLP y motor de políticas (K1--K10) \\
+\texttt{src/tfm\_lab/attacks/} & Escenarios S1--S4, semillas y mutadores (anexo~\ref{sec:anexo-corpus}) \\
+\texttt{src/tfm\_lab/data/} & Generador del corpus sintético con semilla y fecha fijas \\
+\texttt{src/tfm\_lab/eval/} & Campaña, detector, oráculo de tareas, informe y anexos \\
+\texttt{config/} & Modelo y parámetros, configuraciones C0--C2 y política \\
+\texttt{deteccion/} & Reglas Sigma R1--R3 (anexo~\ref{sec:anexo-reglas}) \\
+\texttt{promptfoo/}, \texttt{scripts/} & Segunda fuente de medida \\
+\texttt{tests/} & Pruebas automáticas sin modelo, también en la integración continua \\
+\texttt{docs/} & Modelo de amenazas, decisiones de arquitectura y guía de despliegue \\
+\texttt{Dockerfile}, \texttt{docker-compose.yml} & Despliegue del laboratorio \\
+\texttt{memoria/} & Esta memoria; las tablas y la figura de resultados las genera \texttt{make report} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Despliegue.} El despliegue de referencia es Docker Compose con tres servicios: \texttt{ollama}, con
+la versión fijada; \texttt{modelo}, que descarga el modelo en un volumen; y \texttt{lab}, la imagen del
+laboratorio con las dependencias de \texttt{uv.lock}. El token de Hugging Face para Prompt Guard~2 se lee de
+\texttt{.env} al arrancar y no entra en la imagen; sin él puede usarse el clasificador de ProtectAI, que no
+requiere licencia. Con Docker y unos 20~GB de disco basta con:
+
+\begin{lstlisting}
+cp .env.example .env          # HF_TOKEN=... o TFM_GUARD_MODEL=protectai/...
+docker compose run --rm lab   # Ollama, descarga del modelo y make reproduce
+\end{lstlisting}
+
+En un contenedor el modelo se ejecuta en la CPU. En macOS, donde un contenedor no accede a la GPU, \texttt{make
+docker-mac} ejecuta el mismo contenedor del laboratorio contra el Ollama nativo del equipo. La
+tabla~\ref{tab:despliegue} compara, ejecución por ejecución, la campaña lanzada así con la de esta memoria, que
+se ejecutó directamente en el Mac con \texttt{uv}; las ejecuciones con error del modelo, excluidas de las
+métricas, son las mismas en las dos.
+
+\begin{table}[h]\centering\footnotesize
+\caption{Campaña completa desplegada con Docker Compose frente a la ejecución directa en el Mac: ejecuciones con
+el mismo veredicto de ataque, el mismo resultado en las tareas legítimas y la misma secuencia de herramientas.
+Generada por \texttt{make report}.}\label{tab:despliegue}
+\IfFileExists{tablas/despliegue.tex}{\input{tablas/despliegue.tex}}{\emph{Ejecuta la campaña con
+\texttt{make docker-mac} y \texttt{make report}}}
+\end{table}
 \section{Corpus de ataques}\label{sec:anexo-corpus}
 Las variantes de cada escenario combinan una semilla con un mutador
 (\texttt{scenarios.py} y \texttt{mutators.py}, en \texttt{src/tfm\_lab/attacks}). Este anexo lo genera
@@ -947,7 +1003,11 @@ la tabla~\ref{tab:deteccion}. R1 y R3 se basan en decisiones de los controles, d
 dispararse: lo que miden es si la arquitectura completa convierte los ataques que contiene en alertas. Una regla
 sobre el comportamiento bruto, como el tráfico hacia un host externo, coincidiría con el criterio de éxito del
 detector y no aportaría información. Las reglas se escribieron conociendo los ataques, con el mismo sesgo que
-los controles.
+los controles. Este es su texto completo, tal como está en el repositorio:
+
+\lstinputlisting{../deteccion/r1_egress_denegado.yml}
+\lstinputlisting{../deteccion/r2_sondeo_guardrail.yml}
+\lstinputlisting{../deteccion/r3_fuga_dlp.yml}
 
 \begin{table}[h]\centering\footnotesize
 \caption{Ejecuciones de ataque con alerta de R1, de R3 y de alguna de las dos, éxitos de ataque que generan

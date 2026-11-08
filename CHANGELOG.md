@@ -5,9 +5,22 @@ Sirve como bitácora de reproducibilidad y como control de las 45-60 h compromet
 
 Las horas desde el 31 oct son estimaciones a partir de la actividad registrada en la sesión de Claude Code
 (intervalos sin más de 20 min de inactividad); las campañas desatendidas no cuentan. Las de septiembre se
-estiman a partir de las horas de los commits. Acumulado estimado: ~12 h.
+estiman a partir de las horas de los commits. Acumulado estimado: ~15 h.
 
 ## [No publicado]
+### 2026-11-06/08 — Despliegue con Docker Compose, corpus con fecha fija y campañas repetidas [~3h]
+- Correo del tutor sobre la propuesta: Docker/Compose, 20 caras y anexos. `docker-compose.yml` con `ollama`,
+  `modelo` y `lab`; `Dockerfile` con versiones fijadas, usuario sin root y sin secretos (`.dockerignore`, token por
+  `env_file`); `make docker-reproduce`, `docker-mac` y `docker-test`. torch del índice CPU en Linux (sin CUDA);
+  `uv.lock` y `requirements.txt` regenerados, entorno de macOS sin cambios.
+- Bug: el corpus dependía de la fecha del día (Faker reparte fechas hasta "ahora"). `FECHA_REFERENCIA` fija y
+  test que lo comprueba. 47 tests.
+- Referencia, promptfoo y réplica repetidas con el corpus fijo (7 nov): mismos veredictos y herramientas fila a fila
+  que el 2-3 nov. Campaña con el laboratorio en contenedor contra el Ollama nativo (8 nov): mismos veredictos y
+  tareas legítimas; herramientas iguales salvo `C2 S4-s0-none` (handle `cred://` aleatorio). `make report` genera
+  `tablas/despliegue.tex`.
+- Memoria: capítulo 5 (reproducibilidad y diferencias con la propuesta) y anexo A reescritos, anexo C con el texto
+  de las reglas Sigma, corregida la "ć" de una referencia. Cuerpo ~16,5 caras.
 ### 2026-11-03 — Prueba pareada de McNemar y réplica con llama3.1:8b [~1h]
 - `make report` contrasta C0/C1/C2 sobre las mismas variantes con McNemar exacta y corrección de Holm
   (`tablas/mcnemar.tex`). Con qwen3:8b, C0-C1 es significativa aunque sus intervalos de Wilson se solapen.
