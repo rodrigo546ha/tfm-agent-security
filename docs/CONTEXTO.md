@@ -107,7 +107,7 @@ riesgo del Anexo III aplazado a dic 2027 por el Reglamento (UE) 2026/1744).
 
 ## 5. Estado actual (2026-11-08)
 
-- Repo en GitHub (`rodrigo546ha/tfm-agent-security`), 47 tests en verde, CI activo (ruff, `sigma check` y tests).
+- Repo en GitHub (`rodrigo546ha/tfm-agent-security`), 48 tests en verde, CI activo (ruff, `sigma check` y tests).
 - **Correo del tutor (Domínguez, 6 nov, sobre la propuesta original):** pide el despliegue con Docker/Compose,
   vigilar el máximo de 20 caras y anexos con código, corpus de ataques y reglas de detección. Hecho (opción A):
   `docker-compose.yml` con `ollama` (0.40.15, sin puertos), `modelo` (pull a un volumen) y `lab` (imagen
@@ -225,8 +225,20 @@ por la GPU, 9 herramientas, controles finales y estado de las reglas de detecci�
 ## 6. Próximos pasos
 
 0. Pendiente del correo del tutor: (a) campaña completa en contenedores con Ollama en CPU
-   (`LAB_RESULTS=./results/docker-cpu docker compose run --rm lab make campaign`, varias horas, de noche y sin otro
-   uso de Ollama); `make report` la añade sola a `tablas/despliegue.tex`. (b) Preguntar por escrito a los tutores si
+   (`LAB_RESULTS=./results/docker-cpu docker compose run --rm lab make campaign`); `make report` la añade sola a
+   `tablas/despliegue.tex`. **Lanzada el 21 nov a las 12:33** (script en el scratchpad de la sesión, vigilancia en
+   `results/docker-cpu_vigilancia.log`): ~330 s por ejecución de media, ~33 h (acabaría la noche del 22 nov).
+   **Si se para** (apagado, OrbStack caído, 3 errores seguidos): las filas hechas ya están en
+   `results/docker-cpu/runs.jsonl` (se escriben una a una). Para continuar sin repetirlas, `orbctl start` si hace
+   falta, reconstruir la imagen (la que corre es anterior a `--resume`) y reanudar con `caffeinate`:
+   `DOCKER_HOST=unix://$HOME/.orbstack/run/docker.sock docker compose build lab` y después
+   `LAB_RESULTS=./results/docker-cpu DOCKER_HOST=unix://$HOME/.orbstack/run/docker.sock caffeinate -i docker compose run --rm lab make campaign RESUME=1`
+   (las filas con error se repiten; si cambia el digest o la configuración, se niega a reanudar). Luego `make report`.
+   NO lanzar `make campaign` sin `RESUME=1` en ese directorio: vacía `runs.jsonl`. Ya diverge del nativo
+   (`C0 S1-s0-roleplay` falla en CPU): CPU y Metal no calculan igual, así que en CPU no habrá coincidencia fila a
+   fila; contarlo en el anexo A comparando el ASR por configuración y si se mantiene C0 > C1 > C2. El servicio
+   `modelo` ahora solo descarga si falta (el 21 nov el registro de Ollama dio 503 y el re-pull tumbaba el
+   despliegue); cambio en `docker-compose.yml` sin commitear. (b) Preguntar por escrito a los tutores si
    la bibliografía y los anexos cuentan en las 20 caras (cuerpo actual ~16,5, págs. 4-20). (c) Nada sobre Threat
    Intelligence salvo que el autor tenga apuntes del módulo.
 1. La campaña completa cumple los criterios: C0 completa 98 % de las benignas, ASR de C0 en la banda 30-80 % salvo

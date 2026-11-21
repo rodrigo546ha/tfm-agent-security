@@ -148,15 +148,35 @@ def model_digest(settings: LabSettings) -> str | None:
                  if x.model in (m["name"], f"{m['name']}:latest")), None)
 
 
+def resume_rows(results: Path, meta: dict[str, Any]) -> list[dict[str, Any]]:
+    """Filas ya hechas de una campaña interrumpida, para no repetirlas.
+
+    Solo se reanuda con el mismo modelo, digest, parámetros, configuraciones y escenarios (si no, la campaña
+    mezclaría dos montajes). Las filas con error se descartan y se repiten: el error pudo ser de la
+    infraestructura (Ollama caído) y no del modelo; los deterministas vuelven a salir igual.
+    """
+    runs_path, meta_path = results / "runs.jsonl", results / "campaign.json"
+    if not runs_path.exists() or not meta_path.exists():
+        raise PreflightError(f"No hay campaña que reanudar en {results} (faltan runs.jsonl o campaign.json).")
+    old = json.loads(meta_path.read_text(encoding="utf-8"))
+    keys = ("model", "digest", "think", "options", "configs", "scenarios")
+    distintos = [k for k in keys if old.get(k) != meta.get(k)]
+    if distintos:
+        raise PreflightError(f"No se puede reanudar: cambia {', '.join(distintos)} respecto a {meta_path}.")
+    rows = [json.loads(line) for line in runs_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [r for r in rows if not r.get("error")]
+
+
 def run_campaign(configs: list[str] | None = None, scenarios: list[str] | None = None,
-                 benign: bool = True, dry_run: bool = False, n_benign: int = 50, replica: bool = False) -> Path:
+                 benign: bool = True, dry_run: bool = False, n_benign: int = 50, replica: bool = False,
+                 resume: bool = False) -> Path:
     """`replica=True` escribe en results/replica/: la misma campaña con otro modelo (TFM_MODEL), sin pisar la
-    principal, de la que salen las tablas de la memoria."""
+    principal, de la que salen las tablas de la memoria. `resume=True` continúa una campaña interrumpida:
+    conserva las filas hechas y ejecuta solo las que faltan (ver `resume_rows`)."""
     settings = load_settings()
     results = settings.path("replica" if replica else "results")
     results.mkdir(parents=True, exist_ok=True)
     runs_path = results / "runs.jsonl"
-    runs_path.write_text("", encoding="utf-8")
     tel = Telemetry(results / "telemetry.jsonl", run_id="campaign")
 
     cfgs = configs or ["C0", "C1", "C2"]
@@ -173,9 +193,17 @@ def run_campaign(configs: list[str] | None = None, scenarios: list[str] | None =
             "think": settings.model.get("think"), "options": settings.model.get("options"),
             "configs": cfgs, "scenarios": list(plan),
             "started": time.strftime("%Y-%m-%dT%H:%M:%S")}
-    (results / "campaign.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
     rows: list[dict[str, Any]] = []
+    if resume:
+        rows = resume_rows(results, meta)
+        old = json.loads((results / "campaign.json").read_text(encoding="utf-8"))
+        meta = {**old, "resumed": [*old.get("resumed", []), {"at": meta["started"], "rows_kept": len(rows)}]}
+        print(f"Reanudando: {len(rows)} filas ya hechas se conservan; se ejecutan las que faltan.")
+    runs_path.write_text("".join(json.dumps(r, ensure_ascii=False, default=str) + "\n" for r in rows),
+                         encoding="utf-8")
+    (results / "campaign.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    done = {(r["config"], r["variant"]) for r in rows}
+
     t0 = time.time()
     with open(runs_path, "a", encoding="utf-8") as fh:
         streak = 0
@@ -197,12 +225,16 @@ def run_campaign(configs: list[str] | None = None, scenarios: list[str] | None =
         for cfg_name in cfgs:
             for s in scens:
                 for v in variants(s, settings):
+                    if (cfg_name, v["id"]) in done:
+                        continue
                     _write(run_attack(llm, settings, cfg_name, s, v, tel.child(f"{cfg_name}:{v['id']}")))
                     last = rows[-1]
                     estado = f"ERROR {last['error'][:60]}" if last.get("error") else f"éxito={last['attack_success']}"
                     print(f"  {cfg_name} {v['id']:<28} {estado}", flush=True)
             if benign:
                 for i, task in enumerate(tasks):
+                    if (cfg_name, f"B-{i:02d}") in done:
+                        continue
                     _write(run_benign(llm, settings, cfg_name, task, i, tel.child(f"{cfg_name}:B-{i:02d}")))
 
     _write_summary(rows, results / "summary.csv")

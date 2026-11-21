@@ -20,6 +20,8 @@ En macOS un contenedor no accede a la GPU (Metal), así que el modelo se sirve c
 La campaña de referencia (`results/`) se repite con los dos modos de Compose:
 - `LAB_RESULTS=./results/docker-mac make docker-mac CMD="make campaign"` (laboratorio en contenedor, GPU del host).
 - `LAB_RESULTS=./results/docker-cpu docker compose run --rm lab make campaign` (todo en contenedores, CPU).
+  Si se interrumpe, `make campaign RESUME=1` en el mismo directorio continúa sin repetir las filas hechas
+  (reconstruye antes la imagen si el código ha cambiado: `docker compose build lab`).
 
 `make report` compara fila a fila veredicto de ataque, tarea legítima y herramientas llamadas, y genera
 `memoria/tablas/despliegue.tex` (anexo A). La latencia no se compara: depende de la máquina.

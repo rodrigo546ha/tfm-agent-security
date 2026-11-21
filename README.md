@@ -72,7 +72,7 @@ cat results/asr.csv ; open results/asr.png
 Sin modelo instalado puedes validar todo el pipeline con datos scripted:
 
 ```bash
-make test                       # 47 tests (backend heurístico, sin descargas)
+make test                       # 48 tests (backend heurístico, sin descargas)
 uv run python -m tfm_lab.cli campaign --dry-run
 ```
 

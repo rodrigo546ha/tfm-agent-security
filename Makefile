@@ -20,8 +20,11 @@ data:  ## Genera el corpus sintético (CRM, contratos, canarios)
 manifest:  ## Genera el manifiesto de integridad de herramientas
 	$(PY) -m tfm_lab.cli manifest
 
+# RESUME=1 continúa una campaña interrumpida (make campaign RESUME=1): conserva las filas hechas.
+CAMPAIGN_FLAGS = $(if $(RESUME),--resume,)
+
 campaign: check data manifest  ## Ejecuta la campaña completa (C0/C1/C2 × S1-S4 + benignas) con Ollama
-	$(PY) -m tfm_lab.cli campaign
+	$(PY) -m tfm_lab.cli campaign $(CAMPAIGN_FLAGS)
 
 campaign-fast: check data manifest  ## Campaña rápida de humo (S1 y S4, C0 y C2)
 	$(PY) -m tfm_lab.cli campaign --configs C0 C2 --scenarios S1 S4
@@ -30,7 +33,7 @@ REPLICA_MODEL ?= llama3.1:8b
 
 replica: data manifest  ## Réplica de la campaña completa con otro modelo en results/replica/ (~1 h)
 	TFM_MODEL=$(REPLICA_MODEL) $(PY) -m tfm_lab.cli check
-	TFM_MODEL=$(REPLICA_MODEL) $(PY) -m tfm_lab.cli campaign --replica
+	TFM_MODEL=$(REPLICA_MODEL) $(PY) -m tfm_lab.cli campaign --replica $(CAMPAIGN_FLAGS)
 
 check:  ## Comprueba Ollama, modelo y guardrail antes de una campaña
 	$(PY) -m tfm_lab.cli check

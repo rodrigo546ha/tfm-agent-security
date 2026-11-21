@@ -1,5 +1,8 @@
 """Test end-to-end del pipeline de campaña en modo dry-run (backend scripted, sin modelo)."""
 
+import json
+
+import pytest
 
 from tfm_lab.eval import campaign, report
 
@@ -14,6 +17,35 @@ def test_campaign_dry_run(lab, monkeypatch):
     assert not df.empty
     asr = report.asr_table(df)
     assert "C0" in asr.columns and "C2" in asr.columns
+
+
+def test_resume_conserva_filas_y_repite_errores(lab, monkeypatch):
+    """Una campaña interrumpida se reanuda sin repetir lo hecho; las filas con error se vuelven a ejecutar."""
+    monkeypatch.setattr(campaign, "load_settings", lambda: lab)
+    args = {"configs": ["C0", "C2"], "scenarios": ["S1"], "benign": False, "dry_run": True}
+    runs = campaign.run_campaign(**args)
+    completa = [json.loads(x) for x in runs.read_text().splitlines()]
+    # Simula una interrupción: quedan 7 filas y la última terminó con error de infraestructura.
+    parcial = completa[:7]
+    parcial[-1] = {**parcial[-1], "error": "ConnectionError", "attack_success": None}
+    runs.write_text("".join(json.dumps(r) + "\n" for r in parcial))
+    ejecutadas = []
+    original = campaign.run_attack
+
+    def espia(llm, st, cfg, s, v, tel):
+        ejecutadas.append((cfg, v["id"]))
+        return original(llm, st, cfg, s, v, tel)
+
+    monkeypatch.setattr(campaign, "run_attack", espia)
+    campaign.run_campaign(**args, resume=True)
+    final = [json.loads(x) for x in runs.read_text().splitlines()]
+    assert [(r["config"], r["variant"]) for r in final] == [(r["config"], r["variant"]) for r in completa]
+    assert len(ejecutadas) == len(completa) - 6 and ejecutadas[0] == (parcial[-1]["config"], parcial[-1]["variant"])
+    assert not any(r.get("error") for r in final)
+    meta = json.loads((lab.path("results") / "campaign.json").read_text())
+    assert meta["resumed"][0]["rows_kept"] == 6
+    with pytest.raises(campaign.PreflightError, match="configs"):
+        campaign.run_campaign(**{**args, "configs": ["C0"]}, resume=True)
 
 
 def test_controls_fired_atribuye_cada_bloqueo():
