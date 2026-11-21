@@ -24,7 +24,11 @@ services:
       ollama: {condition: service_healthy}
     environment:
       OLLAMA_HOST: http://ollama:11434
-    command: ["pull", "${TFM_MODEL:-qwen3:8b}"]
+      TFM_MODEL: ${TFM_MODEL:-qwen3:8b}
+    # Solo descarga si falta: así no depende del registro en cada arranque ni trae otra versión si la etiqueta
+    # cambia aguas arriba (campaign.json registra el digest con que se ejecutó).
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["ollama show \"$$TFM_MODEL\" > /dev/null 2>&1 || ollama pull \"$$TFM_MODEL\""]
 
   lab:
     build: .
