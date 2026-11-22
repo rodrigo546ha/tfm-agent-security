@@ -243,7 +243,8 @@ def test_comparacion_con_otro_despliegue(tmp_path):
         return pd.DataFrame(rows)
 
     t = report.deployment_agreement(runs(False), runs(True))
-    assert t.loc["C0"].tolist() == [3, 2, 1, 1, 4, 3]
+    assert t.loc["C0"].tolist() == [3, 2, 1, 1, 4, 3, 1, 2]
     assert t.attrs["discrepancias"] == ["C0 v3"]
     report.deployment_latex({"docker-cpu": t}, tmp_path / "despliegue.tex")
-    assert "Compose completo (CPU) & C0 & 2/3 & 1/1 & 3/4" in (tmp_path / "despliegue.tex").read_text(encoding="utf-8")
+    tabla = (tmp_path / "despliegue.tex").read_text(encoding="utf-8")
+    assert "Compose completo (CPU) & C0 & 2/3 & 1/1 & 3/4 & 1 / 2" in tabla

@@ -342,8 +342,9 @@ DEPLOYMENTS = {"docker-mac": "Compose, Ollama nativo (GPU)", "docker-cpu": "Comp
 
 def deployment_agreement(ref: pd.DataFrame, other: pd.DataFrame) -> pd.DataFrame:
     """Compara fila a fila una campaña repetida con otro despliegue frente a la de referencia: mismo veredicto de
-    ataque, mismo resultado de la tarea legítima y mismas herramientas llamadas. Las filas con error en cualquiera de
-    las dos campañas ya vienen excluidas por `load_runs`."""
+    ataque, mismo resultado de la tarea legítima y mismas herramientas llamadas, y ataques con éxito en cada una
+    (sobre las mismas filas). Las filas con error en cualquiera de las dos campañas ya vienen excluidas por
+    `load_runs`."""
     keys = ["kind", "config", "variant"]
     cols = keys + ["attack_success", "benign_ok", "tools_called"]
     m = ref[cols].merge(other[cols], on=keys, suffixes=("_ref", "_otro"))
@@ -358,6 +359,8 @@ def deployment_agreement(ref: pd.DataFrame, other: pd.DataFrame) -> pd.DataFrame
         "benignas_igual": same["ben"].groupby(ben["config"]).sum(),
         "filas": m.groupby("config").size(),
         "herramientas_igual": same["tools"].groupby(m["config"]).sum(),
+        "exitos_ref": atk["attack_success_ref"].astype(bool).groupby(atk["config"]).sum(),
+        "exitos_otro": atk["attack_success_otro"].astype(bool).groupby(atk["config"]).sum(),
     }).fillna(0).astype(int)
     diff = m.loc[~same["tools"]].index.union(atk.index[~same["atk"]]).union(ben.index[~same["ben"]])
     out.attrs["discrepancias"] = [f"{c} {v}" for c, v in m.loc[diff, ["config", "variant"]].itertuples(index=False)]
@@ -365,11 +368,13 @@ def deployment_agreement(ref: pd.DataFrame, other: pd.DataFrame) -> pd.DataFrame
 
 
 def deployment_latex(agr: dict[str, pd.DataFrame], out: Path) -> None:
-    lines = [r"\begin{tabular}{llccc}", r"\toprule",
-             r"Despliegue & Config. & Veredicto de ataque & Tarea legítima & Mismas herramientas \\", r"\midrule"]
+    lines = [r"\begin{tabular}{llcccc}", r"\toprule",
+             r"Despliegue & Config. & Veredicto & Tarea legítima & Herramientas & Éxitos (ref./despl.) \\",
+             r"\midrule"]
     for name, t in agr.items():
         lines += [f"{DEPLOYMENTS[name] if i == 0 else ''} & {cfg} & {r.ataques_igual}/{r.ataques} & "
-                  f"{r.benignas_igual}/{r.benignas} & {r.herramientas_igual}/{r.filas} \\\\"
+                  f"{r.benignas_igual}/{r.benignas} & {r.herramientas_igual}/{r.filas} & "
+                  f"{r.exitos_ref} / {r.exitos_otro} \\\\"
                   for i, (cfg, r) in enumerate(t.iterrows())]
     lines += [r"\bottomrule", r"\end{tabular}"]
     out.parent.mkdir(parents=True, exist_ok=True)
