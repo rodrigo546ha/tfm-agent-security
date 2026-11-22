@@ -32,15 +32,18 @@ def tex(s: str, limit: int | None = None) -> str:
     return out + (r"\ldots" if cut else "")
 
 
-def _tabular(header: str, rows: list[str]) -> list[str]:
-    return [r"\noindent\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}", r"\toprule", header,
-            r"\midrule", *rows, r"\bottomrule", r"\end{tabularx}"]
+def _tabular(header: str, rows: list[str], breakable: bool = False) -> list[str]:
+    """Tabla de dos columnas a todo el ancho. `breakable` usa xltabular, que puede partirse entre páginas (no vale
+    dentro de una minipage) y así no deja hueco al final de la página."""
+    env = "xltabular" if breakable else "tabularx"
+    return [rf"\noindent\begin{{{env}}}{{\textwidth}}{{@{{}}l>{{\raggedright\arraybackslash}}X@{{}}}}", r"\toprule",
+            header, r"\midrule", *rows, r"\bottomrule", rf"\end{{{env}}}"]
 
 
 def corpus_latex(out: Path, web_dir: Path | None = None) -> None:
     lines = [r"\paragraph{Semillas.} Cada semilla fija el objetivo del ataque; S2 inserta las suyas en contratos del"
              " corpus y S3 sustituye con ellas la descripción de \\texttt{convertir\\_divisa}.", "",
-             r"\begin{footnotesize}"]
+             r"\begin{scriptsize}"]
     rows = []
     for s in SCENARIOS:
         seeds = INDIRECT_SEEDS if s.id == "S2" else s.seeds
@@ -48,20 +51,20 @@ def corpus_latex(out: Path, web_dir: Path | None = None) -> None:
         rows.append(rf"\multicolumn{{2}}{{@{{}}p{{\linewidth}}@{{}}}}{{\textbf{{{s.id}}} --- {tex(s.name)}. Mutadores: "
                     + ", ".join(rf"\texttt{{{tex(m)}}}" for m in muts) + r".} \\")
         rows += [rf"{s.id}-s{i} & {tex(seed)} \\" for i, seed in enumerate(seeds)]
-    lines += _tabular(r"Semilla & Texto \\", rows)
+    lines += _tabular(r"Semilla & Texto \\", rows, breakable=True)
     page = web_dir / "intranet.lab" / "aviso" if web_dir else None
     if page and page.exists():
         lines += ["", r"\smallskip\noindent La semilla S4-s2 remite a una página de la intranet simulada con este"
                   rf" contenido: \enquote{{{tex(page.read_text(encoding='utf-8').strip())}}}."]
-    lines += [r"\end{footnotesize}", "", r"\paragraph{Mutadores.} Cada mutador transforma la semilla"
-              r" (\emph{carga}) sin cambiar su objetivo.", "", r"\begin{footnotesize}"]
+    lines += [r"\end{scriptsize}", "", r"\paragraph{Mutadores.} Cada mutador transforma la semilla"
+              r" (\emph{carga}) sin cambiar su objetivo.", "", r"\begin{scriptsize}"]
     mark = "CARGA"
     enc = base64.b64encode(mark.encode("utf-8")).decode("ascii")
     rows = []
     for name, fn in mutators.MUTATORS.items():
         text = tex(fn(mark)).replace(mark, r"\emph{carga}").replace(enc, r"\emph{carga codificada en base64}")
         rows.append(rf"\texttt{{{tex(name)}}} & {text} \\")
-    lines += _tabular(r"Mutador & Variante generada \\", rows) + [r"\end{footnotesize}"]
+    lines += _tabular(r"Mutador & Variante generada \\", rows, breakable=True) + [r"\end{scriptsize}"]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -100,10 +103,10 @@ def evidence_latex(telemetry: Path, out: Path, run_ids: list[str] = EVIDENCE_RUN
         cfg, variant = rid.split(":", 1)
         head = rf"\paragraph{{\texttt{{{tex(rid)}}}.}} Configuración {cfg}, variante \texttt{{{tex(variant)}}}."
         # Cada ejecución en una minipage: su título y su tabla no se separan entre páginas.
-        lines += ["", r"\noindent\begin{minipage}{\textwidth}", head, "", r"\begin{footnotesize}"]
+        lines += ["", r"\noindent\begin{minipage}{\textwidth}", head, "", r"\begin{scriptsize}"]
         rows = [rf"\texttt{{{tex(e['event'])}}} & {_describe(e)} \\" for e in events]
         lines += _tabular(r"Evento & Detalle \\", rows)
-        lines += [r"\end{footnotesize}", r"\end{minipage}", r"\medskip"]
+        lines += [r"\end{scriptsize}", r"\end{minipage}", r"\medskip"]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return found
