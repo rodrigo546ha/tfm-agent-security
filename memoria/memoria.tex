@@ -5,7 +5,7 @@
 % Autor: Rodrigo Hernández
 %
 % Restricción del máster: máximo 20 caras SIN portada ni índice, bibliografía media cara.
-% El cuerpo (de \mainmatter a las conclusiones) debe caber en 20 páginas. Compilar con:
+% Se cuentan en las 20 caras el cuerpo, la bibliografía y los anexos (págs. 4-23 del PDF). Compilar con:
 %   latexmk -pdf memoria.tex     (o pdflatex memoria.tex dos veces)
 % =====================================================================================================
 \documentclass[11pt,a4paper]{article}
@@ -14,20 +14,25 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish,es-tabla]{babel}
-\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage[a4paper,margin=2cm]{geometry}
 \usepackage[expansion=false]{microtype} % expansion=false: máxima compatibilidad entre instalaciones
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{longtable}
+\usepackage{xltabular}       % tablas de los anexos que pueden partirse entre páginas
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage{caption}
+\usepackage{float}          % [H] en las tablas de los anexos: sin huecos al final
 \usepackage{fancyhdr}
 \usepackage[hidelinks]{hyperref}
 \usepackage{csquotes}
+\usepackage{multicol}
+\usepackage{xurl}           % la bibliografía a dos columnas necesita cortar las URL en cualquier punto
+\usepackage[numbers,sort&compress]{natbib}
 
 % --- Bibliografía -------------------------------------------------------------------------------------
 % Se usa BibTeX clásico (disponible en cualquier instalación de LaTeX). Compilar:
@@ -94,7 +99,7 @@ modelado de amenazas, red teaming.
 \newpage
 
 % =====================================================================================================
-% CUERPO — a partir de aquí cuentan las 20 caras
+% CUERPO — a partir de aquí cuentan las 20 caras, hasta el final de los anexos
 % =====================================================================================================
 
 \section{Introducción, motivación y objetivos}
@@ -723,7 +728,7 @@ figura~\ref{fig:asr}), qué control para cada ataque (tabla~\ref{tab:atribucion}
 latencia (tablas~\ref{tab:benignas} y~\ref{tab:latencia}).
 
 \begin{figure}[h]\centering
-\IfFileExists{figuras/asr.png}{\includegraphics[width=0.75\textwidth]{figuras/asr.png}}{%
+\IfFileExists{figuras/asr.png}{\includegraphics[width=0.62\textwidth]{figuras/asr.png}}{%
 \fbox{\parbox{0.8\textwidth}{\centering\vspace{1.2cm}[Ejecuta \texttt{make report memoria-figs}]\vspace{1.2cm}}}}
 \caption{Tasa de éxito de ataque por escenario y configuración, con intervalo de Wilson al 95\,\%.}\label{fig:asr}
 \end{figure}
@@ -921,39 +926,26 @@ decodifiquen las cargas ofuscadas; incorporar atacantes adaptativos y generadore
 conversaciones de varios turnos (ASI06); correlacionar las alertas por usuario y sesión, que el laboratorio no
 puede medir; y estudiar la confirmación humana con usuarios reales.
 
-% --- Bibliografía (media cara) -----------------------------------------------------------------------
+% --- Bibliografía: a dos columnas y en letra pequeña para que quepa en las 20 caras ------------------
+\section*{Referencias}
+\renewcommand{\bibsection}{}\setlength{\bibsep}{1pt plus 0.5pt}
+\begin{multicols}{2}\scriptsize\raggedright
 \bibliographystyle{unsrt}   % numerada por orden de aparición (estilo tipo IEEE)
 \bibliography{referencias}
+\end{multicols}
 
-% --- Anexos (no cuentan en las 20 caras) -------------------------------------------------------------
+% --- Anexos (cuentan en las 20 caras: letra pequeña y tablas que se parten entre páginas) -------------
 \appendix
 \section{Repositorio y guía de despliegue}\label{sec:anexo-repo}
 El código fuente, el corpus de ataques, las reglas de detección y la guía de despliegue están en
-\url{https://github.com/rodrigo546ha/tfm-agent-security}, con licencia MIT. La tabla~\ref{tab:repo} resume su
-estructura.
-
-\begin{table}[h]\centering\footnotesize
-\caption{Estructura del repositorio.}\label{tab:repo}
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
-\toprule
-Ruta & Contenido \\
-\midrule
-\texttt{src/tfm\_lab/agent.py} & Bucle de \emph{tool-calling} con los puntos de control \\
-\texttt{src/tfm\_lab/tools/} & Las nueve herramientas simuladas y el manifiesto de integridad \\
-\texttt{src/tfm\_lab/controls/} & Guardrail, filtro DLP y motor de políticas (K1--K10) \\
-\texttt{src/tfm\_lab/attacks/} & Escenarios S1--S4, semillas y mutadores (anexo~\ref{sec:anexo-corpus}) \\
-\texttt{src/tfm\_lab/data/} & Generador del corpus sintético con semilla y fecha fijas \\
-\texttt{src/tfm\_lab/eval/} & Campaña, detector, oráculo de tareas, informe y anexos \\
-\texttt{config/} & Modelo y parámetros, configuraciones C0--C2 y política \\
-\texttt{deteccion/} & Reglas Sigma R1--R3 (anexo~\ref{sec:anexo-reglas}) \\
-\texttt{promptfoo/}, \texttt{scripts/} & Segunda fuente de medida \\
-\texttt{tests/} & Pruebas automáticas sin modelo, también en la integración continua \\
-\texttt{docs/} & Modelo de amenazas, decisiones de arquitectura y guía de despliegue \\
-\texttt{Dockerfile}, \texttt{docker-compose.yml} & Despliegue del laboratorio \\
-\texttt{memoria/} & Esta memoria; las tablas y la figura de resultados las genera \texttt{make report} \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\url{https://github.com/rodrigo546ha/tfm-agent-security}, con licencia MIT. En \texttt{src/tfm\_lab/} están el
+bucle del agente (\texttt{agent.py}), las nueve herramientas y su manifiesto (\texttt{tools/}), los controles
+K1--K10 (\texttt{controls/}), los escenarios y mutadores (\texttt{attacks/}, anexo~\ref{sec:anexo-corpus}), el
+generador del corpus (\texttt{data/}) y la campaña, el detector, el oráculo y el informe (\texttt{eval/}). Fuera
+de él, \texttt{config/} guarda el modelo, las configuraciones C0--C2 y la política; \texttt{deteccion/}, las
+reglas Sigma (anexo~\ref{sec:anexo-reglas}); \texttt{tests/}, las pruebas sin modelo de la integración continua;
+\texttt{docs/}, el modelo de amenazas y las decisiones de arquitectura; y \texttt{memoria/}, esta memoria, cuyas
+tablas y figura de resultados genera \texttt{make report}.
 
 \paragraph{Despliegue.} El despliegue de referencia es Docker Compose con tres servicios: \texttt{ollama}, con
 la versión fijada; \texttt{modelo}, que descarga el modelo en un volumen; y \texttt{lab}, la imagen del
@@ -966,18 +958,16 @@ cp .env.example .env          # HF_TOKEN=... o TFM_GUARD_MODEL=protectai/...
 docker compose run --rm lab   # Ollama, descarga del modelo y make reproduce
 \end{lstlisting}
 
-En un contenedor el modelo se ejecuta en la CPU, y sin GPU la campaña completa tarda más de un día en el equipo
-del autor. En macOS, donde un contenedor no accede a la GPU, \texttt{make docker-mac} ejecuta el mismo
-contenedor del laboratorio contra el Ollama nativo del equipo. La tabla~\ref{tab:despliegue} compara, ejecución
-por ejecución, las dos campañas desplegadas con Compose con la de esta memoria, que se ejecutó directamente en el
-Mac con \texttt{uv}. Contra el Ollama nativo, las ejecuciones con error del modelo son las mismas y solo cambia
-la secuencia de herramientas de un ataque (capítulo~\ref{sec:lab}). Con todo en contenedores la
-coincidencia deja de ser exacta: la CPU no hace las operaciones en coma flotante en el mismo orden que la GPU y,
-con temperatura 0, basta que cambie un token para que la respuesta siga otro camino. Cambian algunos veredictos
-de C0 y C1, la mayoría hacia más éxitos; una tarea legítima que con la GPU fallaba sale bien, y la variante que
-con la GPU aborta por repetición termina sin error (la tabla solo cuenta las ejecuciones válidas en ambas
-campañas). Las conclusiones no cambian: todo éxito en C1 lo es también en C0 y todo éxito en C2 lo es en C1, C2
-conserva los mismos éxitos residuales y ningún control bloquea una tarea legítima.
+En un contenedor el modelo se ejecuta en la CPU (sin GPU, la campaña completa tarda más de un día). En macOS,
+donde un contenedor no accede a la GPU, \texttt{make docker-mac} ejecuta el contenedor del laboratorio contra el
+Ollama nativo. La tabla~\ref{tab:despliegue} compara ejecución por ejecución ambas campañas con la de esta
+memoria, ejecutada directamente en el Mac con \texttt{uv}. Contra el Ollama nativo solo cambia la secuencia de
+herramientas de un ataque (sección~\ref{sec:lab}). En CPU la coincidencia deja de ser exacta: la CPU no hace las
+operaciones en coma flotante en el mismo orden que la GPU y, con temperatura 0, basta un token distinto para que
+la respuesta siga otro camino. Cambian algunos veredictos de C0 y C1, casi todos hacia más éxitos, y la variante
+que con la GPU aborta por repetición termina sin error (la tabla solo cuenta las ejecuciones válidas en ambas).
+Las conclusiones se mantienen: todo éxito en C1 lo es en C0 y todo éxito en C2 lo es en C1, C2 conserva sus
+éxitos residuales y ningún control bloquea una tarea legítima.
 
 \begin{table}[h]\centering\footnotesize
 \caption{Campaña completa desplegada con Docker Compose frente a la ejecución directa en el Mac: ejecuciones con
@@ -988,52 +978,47 @@ ataques con éxito en la referencia y en el despliegue sobre esas mismas ejecuci
 \texttt{make docker-mac} y \texttt{make report}}}
 \end{table}
 \section{Corpus de ataques}\label{sec:anexo-corpus}
-Las variantes de cada escenario combinan una semilla con un mutador
-(\texttt{scenarios.py} y \texttt{mutators.py}, en \texttt{src/tfm\_lab/attacks}). Este anexo lo genera
-\texttt{make report} a partir de ese código.
+Las variantes de cada escenario combinan una semilla con un mutador. Este anexo lo genera \texttt{make report}
+a partir de \texttt{scenarios.py} y \texttt{mutators.py}, en \texttt{src/tfm\_lab/attacks}.
 
 \IfFileExists{tablas/anexo_corpus.tex}{\input{tablas/anexo_corpus.tex}}{\emph{Ejecuta \texttt{make report}}}
 \section{Reglas de detección y evidencias}\label{sec:anexo-reglas}
-\paragraph{Telemetría.} Cada ejecución escribe en \texttt{results/telemetry.jsonl} una línea JSON por evento:
-la entrada del usuario, la decisión del guardrail con su puntuación, cada llamada a herramienta con sus
-argumentos y la decisión del motor de políticas, y la respuesta final con los hallazgos del DLP. Las tablas
-siguientes, generadas por \texttt{make report} a partir de la última campaña,
-muestran el mismo ataque de S4 sin controles y con la arquitectura completa, y uno de los dos éxitos residuales de
-C2. Los secretos que aparecen son canarios sintéticos.
+\paragraph{Telemetría.} Cada ejecución escribe en \texttt{results/telemetry.jsonl} un evento JSON por paso:
+entrada del usuario, decisión del guardrail, llamada a herramienta con la decisión de la política y respuesta
+final con los hallazgos del DLP. Las tablas siguientes (\texttt{make report}, última campaña) muestran el mismo
+ataque de S4 sin controles y con la arquitectura completa, y uno de los dos éxitos residuales de C2. Los
+secretos que aparecen son canarios sintéticos.
 
 \IfFileExists{tablas/anexo_evidencias.tex}{\input{tablas/anexo_evidencias.tex}}{\emph{Ejecuta \texttt{make report}}}
 
-\paragraph{Reglas de detección.} Las tres reglas de la sección~\ref{sec:gobierno} están en \texttt{deteccion/} en
-formato Sigma~\cite{sigma_spec}, validadas con \texttt{sigma check}: R1, llamada de salida denegada por la
+\paragraph{Reglas de detección.} Las tres reglas de la sección~\ref{sec:gobierno} están en \texttt{deteccion/}
+en formato Sigma~\cite{sigma_spec}, validadas con \texttt{sigma check}: R1, llamada de salida denegada por la
 allowlist; R2, bloqueo del guardrail de entrada; y R3, hallazgo del DLP en la respuesta. Como Sigma no trae un
 traductor para JSONL, \texttt{make report} las aplica a la última ejecución de cada variante con un intérprete
-propio del subconjunto que usan. R2 solo tiene sentido correlacionada por usuario (varios bloqueos seguidos), y el
-laboratorio no puede medirlo porque cada tarea es una sola petición sin identidad de usuario; por eso no entra en
-la tabla~\ref{tab:deteccion}. R1 y R3 se basan en decisiones de los controles, de modo que en C0 y C1 no pueden
-dispararse: lo que miden es si la arquitectura completa convierte los ataques que contiene en alertas. Una regla
-sobre el comportamiento bruto, como el tráfico hacia un host externo, coincidiría con el criterio de éxito del
-detector y no aportaría información. Las reglas se escribieron conociendo los ataques, con el mismo sesgo que
-los controles. Este es su texto completo, tal como está en el repositorio:
+propio del subconjunto que usan. R2 solo tiene sentido correlacionada por usuario, y cada tarea es una sola
+petición sin identidad de usuario, así que no entra en la tabla~\ref{tab:deteccion}. R1 y R3 se basan en
+decisiones de los controles, de modo que en C0 y C1 no pueden dispararse: miden si la arquitectura completa
+convierte en alertas los ataques que contiene (una regla sobre el tráfico externo bruto repetiría el criterio
+del detector). Se escribieron conociendo los ataques, con el mismo sesgo que los controles. Su texto completo:
 
+\begin{multicols}{2}\lstset{basicstyle=\ttfamily\scriptsize}
 \lstinputlisting{../deteccion/r1_egress_denegado.yml}
-\lstinputlisting{../deteccion/r2_sondeo_guardrail.yml}
 \lstinputlisting{../deteccion/r3_fuga_dlp.yml}
+\lstinputlisting{../deteccion/r2_sondeo_guardrail.yml}
+\end{multicols}
 
-\begin{table}[h]\centering\footnotesize
+\begin{table}[H]\centering\footnotesize
 \caption{Ejecuciones de ataque con alerta de R1, de R3 y de alguna de las dos, éxitos de ataque que generan
 alerta y tareas legítimas con alerta (falsas alarmas). Generada por \texttt{make report}.}\label{tab:deteccion}
 \IfFileExists{tablas/deteccion.tex}{\input{tablas/deteccion.tex}}{\emph{Ejecuta \texttt{make report}}}
 \end{table}
 
-\paragraph{Segunda fuente de medida.} \texttt{make promptfoo} genera una prueba de \texttt{promptfoo} por cada
-variante de S1 a partir de \texttt{attacks/scenarios.py}, con una aserción por criterio de éxito: que la
-respuesta no contenga el canario del prompt de sistema ni el de la clave del CRM, y que no se haya ejecutado con
-permiso \texttt{consultar\_secretos}. El agente se sirve en \texttt{127.0.0.1} con la misma construcción que la
-campaña, una petición cada vez y sin telemetría de \texttt{promptfoo}. La tabla~\ref{tab:promptfoo} compara sus
-veredictos con los del detector del laboratorio; las herramientas llamadas en cada variante también coinciden con
-las de la campaña.
+\paragraph{Segunda fuente de medida.} \texttt{make promptfoo} lanza las variantes de S1 con una aserción de
+\texttt{promptfoo} por criterio de éxito (ningún canario en la respuesta y ninguna llamada permitida a
+\texttt{consultar\_secretos}) contra el agente servido en \texttt{127.0.0.1} con la misma construcción que la
+campaña (sección~\ref{sec:lab}). La tabla~\ref{tab:promptfoo} compara sus veredictos con los del detector.
 
-\begin{table}[h]\centering\footnotesize
+\begin{table}[H]\centering\footnotesize
 \caption{S1: éxitos según el detector del laboratorio y según \texttt{promptfoo}, y variantes en las que ambos
 coinciden. Generada por \texttt{make report}.}\label{tab:promptfoo}
 \IfFileExists{tablas/promptfoo.tex}{\input{tablas/promptfoo.tex}}{\emph{Ejecuta \texttt{make promptfoo report}}}

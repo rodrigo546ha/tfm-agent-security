@@ -1,8 +1,10 @@
 # Memoria (LaTeX)
 
-Plantilla de la memoria del TFM. **Respeta el límite de 20 caras** del máster: el cuerpo (de la sección 1 a
-las conclusiones) debe caber en 20 páginas; portada, resumen, índice, bibliografía (media cara) y anexos no
-cuentan según la guía. Cada sección lleva en comentario el número de caras orientativo y qué contar.
+Plantilla de la memoria del TFM. **Respeta el límite de 20 caras** del máster, contando el cuerpo, la
+bibliografía y los anexos (págs. 4-23 del PDF); solo quedan fuera la portada, el resumen y el índice. Para que
+quepa: márgenes de 2 cm, bibliografía a dos columnas en letra pequeña y anexos en letra pequeña con tablas que se
+parten entre páginas. Cada sección lleva en comentario el número de caras orientativo y qué contar (calculado con
+los márgenes anteriores, de 2,4 cm). Tras cualquier cambio, comprueba que el PDF no pasa de la pág. 23.
 
 ## Compilar
 `make memoria` usa `latexmk` si está instalado y, si no, `tectonic` (`brew install tectonic`, ~20 MB; descarga

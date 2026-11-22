@@ -5,9 +5,13 @@ Sirve como bitácora de reproducibilidad y como control de las 45-60 h compromet
 
 Las horas desde el 31 oct son estimaciones a partir de la actividad registrada en la sesión de Claude Code
 (intervalos sin más de 20 min de inactividad); las campañas desatendidas no cuentan. Las de septiembre se
-estiman a partir de las horas de los commits. Acumulado estimado: ~16,5 h.
+estiman a partir de las horas de los commits. Acumulado estimado: ~17,5 h.
 
 ## [No publicado]
+### 2026-11-22 — Memoria en 20 caras con bibliografía y anexos [~1h]
+- Cuerpo, bibliografía y anexos en 20 caras (págs. 4-23): márgenes de 2 cm, bibliografía a dos columnas con
+  natbib y fechas de consulta abreviadas, anexos en letra pequeña con tablas que se parten entre páginas
+  (`anexos.py`), tabla del repositorio en prosa, reglas Sigma a dos columnas y texto del anexo C más corto.
 ### 2026-11-21/22 — Campaña completa con Compose en CPU y campaña reanudable [~1,5h]
 - Campaña completa en contenedores con Ollama en CPU (29 h, desatendida, sin errores) en `results/docker-cpu/`. No
   coincide fila a fila con la GPU, pero mantiene el orden C0 > C1 > C2, los éxitos residuales de C2 y 0 bloqueos de

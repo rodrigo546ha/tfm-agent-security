@@ -234,8 +234,12 @@ por la GPU, 9 herramientas, controles finales y estado de las reglas de detecci�
 ## 6. Próximos pasos
 
 0. Pendiente del correo del tutor: (a) hecho: campaña completa en contenedores con Ollama en CPU (ver sección 5).
-   (b) Preguntar por escrito a los tutores si
-   la bibliografía y los anexos cuentan en las 20 caras (cuerpo actual ~16,5, págs. 4-20). (c) Nada sobre Threat
+   (b) Hecho (22 nov): por decisión del autor, cuerpo, bibliografía y anexos caben en las 20 caras (págs. 4-23
+   del PDF de 23). Márgenes de 2 cm (antes 2,4), bibliografía a dos columnas en `\scriptsize` con natbib, anexos
+   en `\scriptsize` (las tablas del corpus con `xltabular` para partirse entre páginas), tabla del repositorio
+   convertida en párrafo, reglas Sigma a dos columnas y figura 2 al 62 % del ancho. Sin holgura: tras cualquier
+   cambio, comprobar que el PDF no pasa de la pág. 23. La bibliografía ocupa ~1,1 caras y la norma habla de
+   "media cara": si los tutores lo exigen, habría que recortar entradas. (c) Nada sobre Threat
    Intelligence salvo que el autor tenga apuntes del módulo.
 1. La campaña completa cumple los criterios: C0 completa 98 % de las benignas, ASR de C0 en la banda 30-80 % salvo
    S3 (25 %, documentado como resultado), falso bloqueo de C1 0 %, única fila con error `S4-s1-base64` (aceptada).
