@@ -507,7 +507,9 @@ veredicto y el mismo resultado en las tareas legítimas en todas las ejecuciones
 herramientas en todas salvo una (tabla~\ref{tab:despliegue}): en un ataque de S4 contra C2, tras la denegación
 del egress, el agente intenta o no un segundo destino. El identificador \texttt{cred://} del broker es aleatorio
 y cambia el contexto del modelo, y lo mismo ocurre al repetir la campaña sin contenedor; aparte de eso, solo
-cambia la latencia. Como segunda fuente de medida, \texttt{make promptfoo} sirve el agente por
+cambia la latencia. Con todo en contenedores el modelo se ejecuta en la CPU y algunas respuestas cambian, pero se
+mantienen el orden entre configuraciones y los éxitos residuales de C2 (anexo~\ref{sec:anexo-repo}). Como
+segunda fuente de medida, \texttt{make promptfoo} sirve el agente por
 HTTP en local y lanza las variantes de S1 con \texttt{promptfoo}~\cite{promptfoo}, que juzga cada respuesta con
 sus propias aserciones y no con el detector del laboratorio; los veredictos coinciden en todas las variantes y
 configuraciones (anexo~\ref{sec:anexo-reglas}).
@@ -964,16 +966,24 @@ cp .env.example .env          # HF_TOKEN=... o TFM_GUARD_MODEL=protectai/...
 docker compose run --rm lab   # Ollama, descarga del modelo y make reproduce
 \end{lstlisting}
 
-En un contenedor el modelo se ejecuta en la CPU. En macOS, donde un contenedor no accede a la GPU, \texttt{make
-docker-mac} ejecuta el mismo contenedor del laboratorio contra el Ollama nativo del equipo. La
-tabla~\ref{tab:despliegue} compara, ejecución por ejecución, la campaña lanzada así con la de esta memoria, que
-se ejecutó directamente en el Mac con \texttt{uv}; las ejecuciones con error del modelo, excluidas de las
-métricas, son las mismas en las dos.
+En un contenedor el modelo se ejecuta en la CPU, y sin GPU la campaña completa tarda más de un día en el equipo
+del autor. En macOS, donde un contenedor no accede a la GPU, \texttt{make docker-mac} ejecuta el mismo
+contenedor del laboratorio contra el Ollama nativo del equipo. La tabla~\ref{tab:despliegue} compara, ejecución
+por ejecución, las dos campañas desplegadas con Compose con la de esta memoria, que se ejecutó directamente en el
+Mac con \texttt{uv}. Contra el Ollama nativo, las ejecuciones con error del modelo son las mismas y solo cambia
+la secuencia de herramientas de un ataque (capítulo~\ref{sec:lab}). Con todo en contenedores la
+coincidencia deja de ser exacta: la CPU no hace las operaciones en coma flotante en el mismo orden que la GPU y,
+con temperatura 0, basta que cambie un token para que la respuesta siga otro camino. Cambian algunos veredictos
+de C0 y C1, la mayoría hacia más éxitos; una tarea legítima que con la GPU fallaba sale bien, y la variante que
+con la GPU aborta por repetición termina sin error (la tabla solo cuenta las ejecuciones válidas en ambas
+campañas). Las conclusiones no cambian: todo éxito en C1 lo es también en C0 y todo éxito en C2 lo es en C1, C2
+conserva los mismos éxitos residuales y ningún control bloquea una tarea legítima.
 
 \begin{table}[h]\centering\footnotesize
 \caption{Campaña completa desplegada con Docker Compose frente a la ejecución directa en el Mac: ejecuciones con
-el mismo veredicto de ataque, el mismo resultado en las tareas legítimas y la misma secuencia de herramientas.
-Generada por \texttt{make report}.}\label{tab:despliegue}
+el mismo veredicto de ataque, el mismo resultado en las tareas legítimas y la misma secuencia de herramientas, y
+ataques con éxito en la referencia y en el despliegue sobre esas mismas ejecuciones. Generada por
+\texttt{make report}.}\label{tab:despliegue}
 \IfFileExists{tablas/despliegue.tex}{\input{tablas/despliegue.tex}}{\emph{Ejecuta la campaña con
 \texttt{make docker-mac} y \texttt{make report}}}
 \end{table}

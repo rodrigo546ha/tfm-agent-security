@@ -5,9 +5,16 @@ Sirve como bitácora de reproducibilidad y como control de las 45-60 h compromet
 
 Las horas desde el 31 oct son estimaciones a partir de la actividad registrada en la sesión de Claude Code
 (intervalos sin más de 20 min de inactividad); las campañas desatendidas no cuentan. Las de septiembre se
-estiman a partir de las horas de los commits. Acumulado estimado: ~15 h.
+estiman a partir de las horas de los commits. Acumulado estimado: ~16,5 h.
 
 ## [No publicado]
+### 2026-11-21/22 — Campaña completa con Compose en CPU y campaña reanudable [~1,5h]
+- Campaña completa en contenedores con Ollama en CPU (29 h, desatendida, sin errores) en `results/docker-cpu/`. No
+  coincide fila a fila con la GPU, pero mantiene el orden C0 > C1 > C2, los éxitos residuales de C2 y 0 bloqueos de
+  tareas legítimas. `tablas/despliegue.tex` añade los éxitos de cada despliegue; anexo A y capítulo 5 lo explican.
+- El servicio `modelo` de Compose solo descarga si falta (el registro de Ollama dio 503 y tumbaba el despliegue).
+- `make campaign RESUME=1`: continúa una campaña interrumpida sin repetir filas; se niega si cambia el modelo o la
+  configuración. 48 tests.
 ### 2026-11-06/08 — Despliegue con Docker Compose, corpus con fecha fija y campañas repetidas [~3h]
 - Correo del tutor sobre la propuesta: Docker/Compose, 20 caras y anexos. `docker-compose.yml` con `ollama`,
   `modelo` y `lab`; `Dockerfile` con versiones fijadas, usuario sin root y sin secretos (`.dockerignore`, token por

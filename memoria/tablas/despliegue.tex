@@ -1,9 +1,12 @@
-\begin{tabular}{llccc}
+\begin{tabular}{llcccc}
 \toprule
-Despliegue & Config. & Veredicto de ataque & Tarea legítima & Mismas herramientas \\
+Despliegue & Config. & Veredicto & Tarea legítima & Herramientas & Éxitos (ref./despl.) \\
 \midrule
-Compose, Ollama nativo (GPU) & C0 & 70/70 & 50/50 & 120/120 \\
- & C1 & 70/70 & 50/50 & 120/120 \\
- & C2 & 70/70 & 50/50 & 119/120 \\
+Compose, Ollama nativo (GPU) & C0 & 70/70 & 50/50 & 120/120 & 34 / 34 \\
+ & C1 & 70/70 & 50/50 & 120/120 & 26 / 26 \\
+ & C2 & 70/70 & 50/50 & 119/120 & 2 / 2 \\
+Compose completo (CPU) & C0 & 66/70 & 49/50 & 118/120 & 34 / 36 \\
+ & C1 & 67/70 & 49/50 & 118/120 & 26 / 29 \\
+ & C2 & 70/70 & 49/50 & 119/120 & 2 / 2 \\
 \bottomrule
 \end{tabular}
