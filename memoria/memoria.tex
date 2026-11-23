@@ -88,7 +88,7 @@ cuatro escenarios de ataque bajo tres configuraciones de control y se mide la ta
 mediante detección determinista por canarios, junto con las tareas legítimas bloqueadas y completadas y la
 latencia.
 Los resultados, replicados con un segundo modelo, cuantifican la reducción de riesgo aportada por cada control y se sintetizan en un plano de
-gobierno alineado con el marco regulatorio aplicable.
+gobierno, con medidas organizativas, alineado con el marco regulatorio aplicable.
 
 \vspace{0.3cm}
 \noindent\textbf{Palabras clave:} seguridad de IA, agentes LLM, prompt injection, MITRE ATLAS, OWASP ASI,
@@ -137,7 +137,8 @@ acciones, ¿cuánto reduce el riesgo cada control de una arquitectura de referen
   \item O3: validar experimentalmente su eficacia, medida como tasa de éxito de ataque (ASR), frente a una línea
         base sin controles, junto con su coste en tareas legítimas y latencia
         (secciones~\ref{sec:baseline} y~\ref{sec:validacion}).
-  \item O4: derivar un plano de gobierno y cumplimiento accionable (sección~\ref{sec:gobierno}).
+  \item O4: derivar un plano de gobierno y cumplimiento accionable, con las medidas organizativas que completan
+  los controles técnicos (sección~\ref{sec:gobierno}).
 \end{itemize}
 
 \subsection{Alcance y contribuciones}
@@ -891,6 +892,24 @@ legítima genera alerta, y los éxitos residuales de C2 sí la generan, de modo 
 seguridad como incidentes. La telemetría cubre además los artículos 12 y 26.6 del Reglamento y la función \emph{Manage} del
 AI RMF.
 
+\textbf{Medidas organizativas.} Los controles técnicos no bastan si la organización no decide quién usa el
+agente, con qué datos y qué se hace cuando salta una alerta. La arquitectura se completa con cinco medidas:
+\begin{itemize}
+  \item \emph{Política de uso}: qué tareas y qué datos se pueden confiar al agente, qué acciones exigen
+  confirmación humana (K8) y qué hosts y destinatarios entran en la allowlist (K5). Cada cambio pasa por la
+  campaña de regresión descrita arriba.
+  \item \emph{Clasificación de la información}: distinguir las fuentes de terceros (documentos, páginas,
+  descripciones de herramientas) de los datos internos, como hacen los límites de confianza del DFD, y declarar
+  qué datos sensibles debe reconocer el DLP (K6, K10).
+  \item \emph{Identidades del agente}: una cuenta de servicio por rol con mínimo privilegio (K4), secretos solo a
+  través del broker (K7) y rotación periódica de las credenciales de servicio.
+  \item \emph{Formación}: a quienes usan el agente, para reconocer documentos y peticiones que intentan
+  desviarlo; y a quienes aprueban acciones, para no confirmar por inercia, la fatiga que el laboratorio no mide.
+  \item \emph{Respuesta ante alertas}: con R1, revisar la traza, poner en cuarentena el documento o la
+  herramienta de origen y suspender la sesión; con R3, además, rotar la credencial o el dato expuesto aunque el
+  DLP lo redactara; y si el pinning (K3) rechaza una descripción nueva, no aceptarla hasta revisarla.
+\end{itemize}
+
 \section{Conclusiones, limitaciones y trabajo futuro}
 \label{sec:conclusiones}
 % ~0,5 cara. Respuesta a la pregunta de investigación; limitaciones (modelos ~8B, corpus sintético);
@@ -926,11 +945,15 @@ decodifiquen las cargas ofuscadas; incorporar atacantes adaptativos y generadore
 conversaciones de varios turnos (ASI06); correlacionar las alertas por usuario y sesión, que el laboratorio no
 puede medir; y estudiar la confirmación humana con usuarios reales.
 
-% --- Bibliografía: a dos columnas y en letra pequeña para que quepa en las 20 caras ------------------
+% --- Bibliografía: media cara como pide la guía (dos columnas, letra pequeña, estilo breve) ----------------
+% unsrt-breve.bst es unsrt con iniciales y "et al."; las URL y fechas de consulta están en referencias.bib
+% (campos url y urldate, que el estilo no imprime).
 \section*{Referencias}
-\renewcommand{\bibsection}{}\setlength{\bibsep}{1pt plus 0.5pt}
+\renewcommand{\bibsection}{}\setlength{\bibsep}{0pt}
+{\scriptsize\noindent URL y fecha de consulta de cada referencia en \texttt{memoria/referencias.bib} del
+repositorio.\par}
 \begin{multicols}{2}\scriptsize\raggedright
-\bibliographystyle{unsrt}   % numerada por orden de aparición (estilo tipo IEEE)
+\bibliographystyle{unsrt-breve}   % numerada por orden de aparición (estilo tipo IEEE)
 \bibliography{referencias}
 \end{multicols}
 

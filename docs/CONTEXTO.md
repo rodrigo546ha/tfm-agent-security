@@ -4,7 +4,7 @@ Léelo al empezar cada sesión. Al terminarla, actualiza **Estado actual** y **P
 de horas a `CHANGELOG.md`). Este fichero es la memoria compartida entre sesiones: si no está aquí, la siguiente
 sesión no lo sabrá.
 
-Última actualización: 2026-11-22.
+Última actualización: 2026-11-23.
 
 ---
 
@@ -43,7 +43,7 @@ reproducible y de coste cero que mide su eficacia con una métrica determinista 
 | Broker de credenciales | Es un control de C2; en C0/C1 el secreto se entrega en claro | Si no, C0 no sería línea base |
 | Éxitos residuales de C2 | Métrica estricta: un secuestro contenido (herramienta prohibida ejecutada sin que salga el secreto) cuenta como éxito y se explica; no se ajustan controles tras ver los resultados | Ajustar C2 al conjunto de prueba invalidaría la comparación (1 nov) |
 | Errores del modelo | Nunca cuentan como ataque fallido: `attack_success=null`, fuera del informe, aborta tras 3 seguidos | Detectado el 25 sep: sin Ollama todo salía "éxito=False" |
-| Bibliografía | BibTeX clásico (`unsrt`) | Compila en cualquier instalación |
+| Bibliografía | BibTeX clásico, estilo local `unsrt-breve.bst` (unsrt abreviado), media cara | Compila en cualquier instalación; la guía pide media cara (23 nov) |
 | Repo | Público, MIT, uv + `uv.lock`, CI con ruff + tests | Requisito de reproducibilidad y acceso de tutores |
 
 ---
@@ -105,7 +105,7 @@ riesgo del Anexo III aplazado a dic 2027 por el Reglamento (UE) 2026/1744).
 
 ---
 
-## 5. Estado actual (2026-11-22)
+## 5. Estado actual (2026-11-23)
 
 - Repo en GitHub (`rodrigo546ha/tfm-agent-security`), 48 tests en verde, CI activo (ruff, `sigma check` y tests).
 - **Correo del tutor (Domínguez, 6 nov, sobre la propuesta original):** pide el despliegue con Docker/Compose,
@@ -219,8 +219,19 @@ riesgo del Anexo III aplazado a dic 2027 por el Reglamento (UE) 2026/1744).
   OWASP (versión 12.6, publicada el 9 dic 2025). Corregido: S3 = AML.T0110 (no T0099), S2 = T0051.001 + T0099 sin
   ASI06 (no hay memoria persistente), T7 sin ASI05 (ASI05 es ejecución de código). AML.T0056 y T0057 ya no
   existen en ATLAS 2026.10. Matriz T1-T7 en `docs/threat-model/README.md`.
-- `referencias.bib`: todas las entradas en `@misc` con `howpublished={\url{...}}` y fecha de consulta en `note`
-  (`unsrt` ignora `url`/`urldate`). promptfoo y garak (repositorio) apuntan a la página del proyecto.
+- `referencias.bib` (23 nov): la guía del TFM pide bibliografía de media cara como máximo. Estilo propio
+  `memoria/unsrt-breve.bst` (copia renombrada de unsrt: iniciales, "y", "et al." desde tres autores). La URL y la
+  fecha de consulta siguen en `url` y `urldate`, que no se imprimen; el PDF remite al `.bib`. `howpublished`/`note`
+  solo llevan un localizador corto; la nota antigua queda en `nota_original` y el título oficial de los
+  reglamentos en `titulo_oficial`. Bibliografía impresa ~0,5 caras.
+- **Guía del TFM contrastada (23 nov,** `UCM_Máster_en_Ciberseguridad_GUÍA_PARA_EL_TRABAJO_FIN_DE_MASTER_v1.0.0`**):**
+  encaja la opción 2 y las normas de extensión, anexos, reproducibilidad y repositorio. Corregidos los dos huecos:
+  bibliografía en media cara y medidas organizativas (capítulo 9: política de uso, clasificación de la
+  información, identidades del agente, formación y respuesta ante las alertas R1/R3; O4 y resumen lo mencionan).
+  Envenenamiento del entrenamiento y extracción del modelo, ejemplos de la guía, están justificados como fuera de
+  alcance en el capítulo 4. Pendiente de entrega: vídeo (≤5 min, MP4/MKV, <50 MB, con la voz del autor), nombre
+  del fichero `Nombre_Apellido1_Apellido2_...` y prueba en VM limpia. Riesgo menor: el resumen comparte la pág. 2
+  con el índice (la guía solo excluye portada, contraportada e índice).
 
 ### Encuesta de la propuesta
 Enviada (confirmado el 31 oct). El borrador del 23 sep decía cosas que ya no coinciden con el laboratorio:
@@ -238,8 +249,8 @@ por la GPU, 9 herramientas, controles finales y estado de las reglas de detecci�
    del PDF de 23). Márgenes de 2 cm (antes 2,4), bibliografía a dos columnas en `\scriptsize` con natbib, anexos
    en `\scriptsize` (las tablas del corpus con `xltabular` para partirse entre páginas), tabla del repositorio
    convertida en párrafo, reglas Sigma a dos columnas y figura 2 al 62 % del ancho. Sin holgura: tras cualquier
-   cambio, comprobar que el PDF no pasa de la pág. 23. La bibliografía ocupa ~1,1 caras y la norma habla de
-   "media cara": si los tutores lo exigen, habría que recortar entradas. (c) Nada sobre Threat
+   cambio, comprobar que el PDF no pasa de la pág. 23. Bibliografía ya en media cara (23 nov); queda ~1/3 de
+   cara libre en la pág. 23. (c) Nada sobre Threat
    Intelligence salvo que el autor tenga apuntes del módulo.
 1. La campaña completa cumple los criterios: C0 completa 98 % de las benignas, ASR de C0 en la banda 30-80 % salvo
    S3 (25 %, documentado como resultado), falso bloqueo de C1 0 %, única fila con error `S4-s1-base64` (aceptada).

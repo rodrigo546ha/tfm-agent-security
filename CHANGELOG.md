@@ -5,9 +5,14 @@ Sirve como bitácora de reproducibilidad y como control de las 45-60 h compromet
 
 Las horas desde el 31 oct son estimaciones a partir de la actividad registrada en la sesión de Claude Code
 (intervalos sin más de 20 min de inactividad); las campañas desatendidas no cuentan. Las de septiembre se
-estiman a partir de las horas de los commits. Acumulado estimado: ~17,5 h.
+estiman a partir de las horas de los commits. Acumulado estimado: ~18,5 h.
 
 ## [No publicado]
+### 2026-11-23 — Memoria contrastada con la guía del TFM [~1h]
+- Guía leída entera: encaja la opción 2 y las normas de entrega. Bibliografía impresa en media cara con
+  `unsrt-breve.bst` (iniciales, "et al.", sin URL; `url` y `urldate` siguen en el `.bib`).
+- Capítulo 9: medidas organizativas (política de uso, clasificación de la información, identidades del agente,
+  formación y respuesta ante alertas). O4 y resumen actualizados. Sigue en 20 caras.
 ### 2026-11-22 — Memoria en 20 caras con bibliografía y anexos [~1h]
 - Cuerpo, bibliografía y anexos en 20 caras (págs. 4-23): márgenes de 2 cm, bibliografía a dos columnas con
   natbib y fechas de consulta abreviadas, anexos en letra pequeña con tablas que se parten entre páginas

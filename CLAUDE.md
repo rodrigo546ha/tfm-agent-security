@@ -42,9 +42,11 @@ laboratorio (código) y la memoria (LaTeX en `memoria/`). Idioma de código, com
 
 ## Memoria (LaTeX)
 - `memoria/memoria.tex`: 10 capítulos; cuerpo, bibliografía y anexos en 20 caras como máximo (el PDF no pasa de la pág. 23).
-- Bibliografía en `memoria/referencias.bib` (BibTeX, `unsrt`). Toda cifra o afirmación externa lleva `\cite`.
+- Bibliografía en `memoria/referencias.bib` con el estilo `memoria/unsrt-breve.bst` (unsrt con iniciales y "et al.").
+  La guía del TFM pide que ocupe media cara como máximo. Toda cifra o afirmación externa lleva `\cite`.
 - Resultados: nunca escribas números a mano; salen de `make report` (`tablas/asr.tex`, `figuras/asr.png`).
-- Al recopilar fuentes, añade la entrada `.bib` con URL y fecha de consulta, y anota en el capítulo qué aporta.
+- Al recopilar fuentes, añade la entrada `.bib` con `url` y `urldate` (no se imprimen; el PDF remite al `.bib`),
+  `howpublished` o `note` solo con un localizador corto (arXiv, DO L, versión), y anota en el capítulo qué aporta.
 
 ## Forma de trabajar
 - Al empezar: lee `docs/CONTEXTO.md`. Al terminar: actualiza su sección 5 (estado) y 6 (próximos pasos).
