@@ -41,7 +41,7 @@ laboratorio (código) y la memoria (LaTeX en `memoria/`). Idioma de código, com
 - Modelo: qwen3:8b (Mac de 16 GB), temperature 0, seed 42, num_ctx 8192, thinking off; fijar `model.digest`.
 
 ## Memoria (LaTeX)
-- `memoria/memoria.tex`: 10 capítulos; cuerpo, bibliografía y anexos en 20 caras como máximo (el PDF no pasa de la pág. 23).
+- `memoria/memoria.tex`: 10 capítulos; resumen, cuerpo, bibliografía y anexos en 20 caras como máximo (el PDF no pasa de la pág. 22).
 - Bibliografía en `memoria/referencias.bib` con el estilo `memoria/unsrt-breve.bst` (unsrt con iniciales y "et al.").
   La guía del TFM pide que ocupe media cara como máximo. Toda cifra o afirmación externa lleva `\cite`.
 - Resultados: nunca escribas números a mano; salen de `make report` (`tablas/asr.tex`, `figuras/asr.png`).

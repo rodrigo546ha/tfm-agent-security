@@ -4,7 +4,7 @@ Léelo al empezar cada sesión. Al terminarla, actualiza **Estado actual** y **P
 de horas a `CHANGELOG.md`). Este fichero es la memoria compartida entre sesiones: si no está aquí, la siguiente
 sesión no lo sabrá.
 
-Última actualización: 2026-11-23.
+Última actualización: 2026-12-01.
 
 ---
 
@@ -230,8 +230,8 @@ riesgo del Anexo III aplazado a dic 2027 por el Reglamento (UE) 2026/1744).
   información, identidades del agente, formación y respuesta ante las alertas R1/R3; O4 y resumen lo mencionan).
   Envenenamiento del entrenamiento y extracción del modelo, ejemplos de la guía, están justificados como fuera de
   alcance en el capítulo 4. Pendiente de entrega: vídeo (≤5 min, MP4/MKV, <50 MB, con la voz del autor), nombre
-  del fichero `Nombre_Apellido1_Apellido2_...` y prueba en VM limpia. Riesgo menor: el resumen comparte la pág. 2
-  con el índice (la guía solo excluye portada, contraportada e índice).
+  del fichero `Nombre_Apellido1_Apellido2_...` y prueba en VM limpia. El resumen tiene página propia (pág. 2) y
+  se cuenta dentro de las 20 caras, porque la guía solo excluye portada, contraportada e índice.
 
 ### Encuesta de la propuesta
 Enviada (confirmado el 31 oct). El borrador del 23 sep decía cosas que ya no coinciden con el laboratorio:
@@ -245,12 +245,11 @@ por la GPU, 9 herramientas, controles finales y estado de las reglas de detecci�
 ## 6. Próximos pasos
 
 0. Pendiente del correo del tutor: (a) hecho: campaña completa en contenedores con Ollama en CPU (ver sección 5).
-   (b) Hecho (22 nov): por decisión del autor, cuerpo, bibliografía y anexos caben en las 20 caras (págs. 4-23
-   del PDF de 23). Márgenes de 2 cm (antes 2,4), bibliografía a dos columnas en `\scriptsize` con natbib, anexos
-   en `\scriptsize` (las tablas del corpus con `xltabular` para partirse entre páginas), tabla del repositorio
-   convertida en párrafo, reglas Sigma a dos columnas y figura 2 al 62 % del ancho. Sin holgura: tras cualquier
-   cambio, comprobar que el PDF no pasa de la pág. 23. Bibliografía ya en media cara (23 nov); queda ~1/3 de
-   cara libre en la pág. 23. (c) Nada sobre Threat
+   (b) Hecho: por decisión del autor, resumen, cuerpo, bibliografía y anexos caben en las 20 caras. Desde el 1 dic:
+   resumen solo en la pág. 2, índice entero en la 3 (`tocloft`), letra de 10 pt y márgenes de 2,4 cm; el PDF tiene
+   21 páginas (19 caras contadas, ~1 de holgura) y no puede pasar de la 22. Siguen la bibliografía a dos columnas
+   en `\scriptsize` (media cara, `unsrt-breve.bst`), los anexos en `\scriptsize` con `xltabular`, la tabla del
+   repositorio en prosa, las reglas Sigma a dos columnas y la figura 2 al 62 % del ancho. (c) Nada sobre Threat
    Intelligence salvo que el autor tenga apuntes del módulo.
 1. La campaña completa cumple los criterios: C0 completa 98 % de las benignas, ASR de C0 en la banda 30-80 % salvo
    S3 (25 %, documentado como resultado), falso bloqueo de C1 0 %, única fila con error `S4-s1-base64` (aceptada).

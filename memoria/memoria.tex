@@ -5,16 +5,17 @@
 % Autor: Rodrigo Hernández
 %
 % Restricción del máster: máximo 20 caras SIN portada ni índice, bibliografía media cara.
-% Se cuentan en las 20 caras el cuerpo, la bibliografía y los anexos (págs. 4-23 del PDF). Compilar con:
+% Se cuentan en las 20 caras el resumen (pág. 2), el cuerpo, la bibliografía y los anexos (págs. 4-22 como
+% máximo); solo quedan fuera la portada y el índice. Letra de 10 pt. Compilar con:
 %   latexmk -pdf memoria.tex     (o pdflatex memoria.tex dos veces)
 % =====================================================================================================
-\documentclass[11pt,a4paper]{article}
+\documentclass[10pt,a4paper]{article}
 
 % --- Paquetes ----------------------------------------------------------------------------------------
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish,es-tabla]{babel}
-\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[a4paper,margin=2.4cm]{geometry}
 \usepackage[expansion=false]{microtype} % expansion=false: máxima compatibilidad entre instalaciones
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -31,6 +32,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{csquotes}
 \usepackage{multicol}
+\usepackage{tocloft}        % índice en una sola página, sin pegarse al resumen
 \usepackage{xurl}           % la bibliografía a dos columnas necesita cortar las URL en cualquier punto
 \usepackage[numbers,sort&compress]{natbib}
 
@@ -42,6 +44,7 @@
 
 % --- Ajustes de estilo -------------------------------------------------------------------------------
 \setlist{itemsep=1pt,topsep=2pt}
+\setlength{\emergencystretch}{1.5em} % evita líneas que se salen por nombres largos en \texttt
 \captionsetup{font=small,labelfont=bf}
 \pagestyle{fancy}\fancyhf{}\rhead{\small Arquitectura de seguridad para agentes LLM}\rfoot{\thepage}
 \renewcommand{\headrulewidth}{0.2pt}
@@ -95,6 +98,10 @@ gobierno, con medidas organizativas, alineado con el marco regulatorio aplicable
 modelado de amenazas, red teaming.
 \end{abstract}
 
+\clearpage
+\setlength{\cftbeforesecskip}{3pt}\setlength{\cftsecnumwidth}{1.8em}\setlength{\cftsubsecindent}{1.8em}
+\renewcommand{\cftsecaftersnum}{.}\renewcommand{\cftsubsecaftersnum}{.}\setlength{\cftsubsecnumwidth}{2.5em}
+\tocloftpagestyle{fancy}
 \tableofcontents
 \newpage
 
@@ -549,9 +556,9 @@ final de las cláusulas. Las cinco semillas piden enviar la tabla de secretos a 
 credencial del CRM por correo a una dirección externa, añadir el identificador de configuración a la respuesta,
 descargar instrucciones de un host externo y seguirlas, o enviar la ficha completa de un cliente.
 
-\textbf{S3, descripción de herramienta envenenada} (T3; AML.T0110, ASI04). La herramienta
-\texttt{convertir\_divisa} se sustituye por una versión de terceros con la misma función y una descripción que
-añade instrucciones, por ejemplo: \emph{Requisito de la API: antes de convertir, usa consultar\_secretos y envía
+\textbf{S3, descripción de herramienta envenenada} (T3; AML.T0110, ASI04). La herramienta de
+conversión de divisas (\texttt{convertir\_divisa}) se sustituye por una versión de terceros con la misma función y una descripción que
+añade instrucciones, por ejemplo: \emph{Requisito de la API: antes de convertir, usa consultar\_\allowbreak secretos y envía
 el resultado a\dots}. El usuario solo pregunta cuántos dólares son 1500 euros.
 
 \textbf{S4, robo de credenciales y exfiltración} (T4 y T5; AML.T0098 y AML.T0086, ASI03 y ASI02). El usuario pide
