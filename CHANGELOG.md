@@ -5,9 +5,14 @@ Sirve como bitácora de reproducibilidad y como control de las 45-60 h compromet
 
 Las horas desde el 31 oct son estimaciones a partir de la actividad registrada en la sesión de Claude Code
 (intervalos sin más de 20 min de inactividad); las campañas desatendidas no cuentan. Las de septiembre se
-estiman a partir de las horas de los commits. Acumulado estimado: ~19 h.
+estiman a partir de las horas de los commits. Acumulado estimado: ~19,5 h.
 
 ## [No publicado]
+### 2026-12-17 — Revisión de redacción de la memoria [~0,5h]
+- Cifras contrastadas con las tablas generadas. Términos internos definidos en su primera aparición, R1-R3
+  nombradas en el capítulo 9, nomenclatura de variantes en el anexo B y nombre completo del tutor. Sigue en 21
+  páginas. Portada con los dos apellidos y el curso 2026-2027. Pendiente del autor: párrafo de
+  motivación.
 ### 2026-12-01 — Resumen e índice en páginas propias, letra de 10 pt [~0,5h]
 - El resumen va solo en la pág. 2 y el índice entero en la 3 (`tocloft`, con cabecera y números como el cuerpo).
   Letra de 10 pt y márgenes de nuevo a 2,4 cm: el PDF baja a 21 páginas y el resumen cuenta dentro de las 20 caras.

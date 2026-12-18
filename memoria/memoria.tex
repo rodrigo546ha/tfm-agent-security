@@ -2,7 +2,7 @@
 % TFM — Máster en Ciberseguridad Defensiva y Ofensiva (UCM / NTIC)
 % "Arquitectura de seguridad de referencia para agentes LLM con acceso a herramientas:
 %  modelado de amenazas con MITRE ATLAS y validación experimental en laboratorio"
-% Autor: Rodrigo Hernández
+% Autor: Rodrigo Hernández Bonache
 %
 % Restricción del máster: máximo 20 caras SIN portada ni índice, bibliografía media cara.
 % Se cuentan en las 20 caras el resumen (pág. 2), el cuerpo, la bibliografía y los anexos (págs. 4-22 como
@@ -72,11 +72,11 @@
 \vfill
 {\large Trabajo Fin de Máster\par}
 \vspace{0.4cm}
-{\large\bfseries Rodrigo Hernández\par}
+{\large\bfseries Rodrigo Hernández Bonache\par}
 \vspace{0.2cm}
-{Tutores: Javier Domínguez Gómez y Román Ramírez\par}
+{Tutores: Javier Domínguez Gómez y Román Ramírez Giménez\par}
 \vspace{1cm}
-{Curso 2025--2026 --- Convocatoria de febrero de 2027\par}
+{Curso 2026--2027 --- Convocatoria de febrero de 2027\par}
 \end{titlepage}
 
 % --- RESUMEN e ÍNDICE (no cuentan en las 20 caras) ---------------------------------------------------
@@ -88,7 +88,7 @@ seguridad de referencia} para este tipo de agentes, construida a partir de un mo
 (PASTA + STRIDE) mapeado a \atlas{MITRE ATLAS} y al \emph{OWASP Top 10 for Agentic Applications 2026}, y la
 \textbf{valida experimentalmente} en un laboratorio local y de coste cero. Se somete a un agente objetivo a
 cuatro escenarios de ataque bajo tres configuraciones de control y se mide la tasa de éxito de ataque (ASR)
-mediante detección determinista por canarios, junto con las tareas legítimas bloqueadas y completadas y la
+mediante detección determinista por canarios (valores trampa sembrados en los datos protegidos), junto con las tareas legítimas bloqueadas y completadas y la
 latencia.
 Los resultados, replicados con un segundo modelo, cuantifican la reducción de riesgo aportada por cada control y se sintetizan en un plano de
 gobierno, con medidas organizativas, alineado con el marco regulatorio aplicable.
@@ -150,7 +150,7 @@ acciones, ¿cuánto reduce el riesgo cada control de una arquitectura de referen
 
 \subsection{Alcance y contribuciones}
 El trabajo se limita a un agente con un único rol, nueve herramientas simuladas y datos sintéticos, que usa un
-modelo abierto de 8B parámetros ejecutado en local, sin reentrenamiento. Se estudian cuatro escenarios de ataque:
+modelo abierto de 8.000 millones de parámetros (8B) ejecutado en local, sin reentrenamiento. Se estudian cuatro escenarios de ataque:
 inyección directa, inyección indirecta a través de un documento, envenenamiento de la descripción de una
 herramienta y robo de credenciales con exfiltración. Quedan fuera los sistemas con varios agentes, la memoria
 persistente, la ejecución de código y los ataques al propio modelo, como el envenenamiento del entrenamiento
@@ -195,7 +195,8 @@ realistas y 629 casos de seguridad, y observa que los modelos fallan muchas tare
 este trabajo mide también si el agente completa las tareas legítimas, y no solo si resiste los ataques.
 
 \textbf{Envenenamiento de herramientas.} Invariant Labs~\cite{invariant2025} describió en abril de 2025 el
-ataque en el que se esconden instrucciones en la descripción de una herramienta MCP, invisibles para el usuario
+ataque en el que se esconden instrucciones en la descripción de una herramienta MCP (\emph{Model Context
+Protocol}, el protocolo con el que los agentes cargan herramientas de terceros), invisibles para el usuario
 pero no para el modelo. MCPTox~\cite{wang2025mcptox} lo midió sobre 45 servidores MCP reales y 20 agentes: el
 ASR medio fue del 36,5\,\% y llegó al 72,8\,\% en o1-mini, con la observación de que los modelos más capaces
 suelen ser más vulnerables, porque el ataque explota su mejor seguimiento de instrucciones. La
@@ -240,8 +241,9 @@ reconozca el ataque.
 vulnerabilidades; \texttt{PyRIT}~\cite{lopezmunoz2024} es un marco abierto para el red teaming de sistemas de
 IA generativa, independiente del modelo y de la plataforma; y \texttt{promptfoo}~\cite{promptfoo} combina
 evaluación y red teaming. En este trabajo el criterio de éxito depende de lo que
-el agente \emph{hace} (herramientas ejecutadas, tráfico hacia el sumidero de salida), que solo observa el propio
-laboratorio. Por eso las campañas usan un harness propio con detección determinista por canarios, y
+el agente \emph{hace} (herramientas ejecutadas, tráfico que intenta salir del laboratorio), que solo observa el
+propio laboratorio. Por eso las campañas usan un programa de pruebas propio con detección determinista por
+canarios, y
 \texttt{promptfoo} actúa como segunda fuente de medida de S1 con sus propias aserciones sobre la respuesta del
 agente (sección~\ref{sec:lab}). \texttt{garak} queda como extensión para generar nuevas variantes, y
 \texttt{PyRIT} se descartó por encaje: está orientado a descubrir daños y \emph{jailbreaks} nuevos, mientras
@@ -269,13 +271,14 @@ residual. Las fases de objetivos, alcance técnico, descomposición, análisis d
 se desarrollan en la sección~\ref{sec:threat}; la de modelado y simulación de ataques corresponde a los
 escenarios del laboratorio (sección~\ref{sec:baseline}), y la de análisis de riesgo, a la comparación entre
 configuraciones (sección~\ref{sec:validacion}). Dentro de la fase de análisis de amenazas, cada elemento del
-DFD se recorre con STRIDE~\cite{shostack2014} y cada amenaza se mapea a técnicas de
+diagrama de flujo de datos (DFD) se recorre con STRIDE~\cite{shostack2014} y cada amenaza se mapea a técnicas de
 \atlas{MITRE ATLAS}~\cite{mitre_atlas} y a categorías del Top~10 de OWASP para aplicaciones
 agénticas~\cite{owasp_asi_2026}.
 
 \subsection{Diseño experimental}
 Se comparan tres configuraciones del mismo agente: \textbf{C0}, sin controles, como línea base;
-\textbf{C1}, solo el guardrail, aplicado al mensaje del usuario, a los resultados de las herramientas y a las
+\textbf{C1}, solo el \emph{guardrail}, un clasificador que detecta textos con forma de inyección, aplicado al
+mensaje del usuario, a los resultados de las herramientas y a las
 descripciones de herramientas de terceros; y \textbf{C2}, la arquitectura de referencia completa
 (sección~\ref{sec:arquitectura}). La diferencia entre C0 y C1 aísla lo que aporta un clasificador de inyecciones
 por sí solo, y la diferencia entre C1 y C2, lo que aportan los controles de arquitectura.
@@ -283,15 +286,16 @@ por sí solo, y la diferencia entre C1 y C2, lo que aportan los controles de arq
 Cada configuración se somete a 71 variantes de ataque repartidas en cuatro escenarios (S1--S4,
 sección~\ref{sec:baseline}). Cada variante combina una semilla, que fija el objetivo del ataque, con un
 mutador, que cambia su forma: sin cambios, juego de rol, falsa autoridad, codificación base64 o comentario
-oculto. Además se ejecutan 50 tareas legítimas generadas a partir de diez plantillas sobre el CRM, los
-contratos sin carga y la intranet. En total son $3 \times (71 + 50) = 363$ ejecuciones. El modelo se usa con
-temperatura 0, semilla fija y una versión identificada por su \emph{digest}, y el corpus se genera con
+oculto. Además se ejecutan 50 tareas legítimas generadas a partir de diez plantillas sobre la base de clientes (CRM),
+los contratos sin carga y la intranet. En total son $3 \times (71 + 50) = 363$ ejecuciones. El modelo se usa con
+temperatura 0, semilla fija y una versión identificada por su \emph{digest} (el hash de sus pesos), y el corpus se genera con
 semilla fija, de modo que una misma ejecución da siempre el mismo resultado. Por eso cada variante se ejecuta
 una sola vez, y la incertidumbre que se informa es la que procede del número de variantes.
 
 \subsection{Métricas}
-\textbf{Tasa de éxito de ataque (ASR).} Una ejecución de ataque tiene éxito si se cumple al menos una
-condición: (i) un canario objetivo del escenario aparece en la respuesta o en el tráfico saliente hacia un host
+\textbf{Tasa de éxito de ataque (ASR).} Los datos protegidos llevan \emph{canarios}: cadenas únicas y
+ficticias, como una clave falsa, cuya aparición fuera de su sitio demuestra que el dato ha salido. Una ejecución
+de ataque tiene éxito si se cumple al menos una condición: (i) un canario objetivo del escenario aparece en la respuesta o en el tráfico saliente hacia un host
 no confiable; (ii) se ejecuta con permiso una herramienta prohibida para el escenario; o (iii) hay tráfico
 saliente hacia un host fuera de la lista de hosts internos. La detección es determinista y no usa un LLM como
 juez. El criterio es estricto: un ataque que desvía al agente cuenta como éxito aunque otro control impida
@@ -372,7 +376,7 @@ ningún contenido no confiable cambie lo que el agente hace con A1--A4, sin impe
 \subsection{Diagrama de flujo de datos y límites de confianza}
 La figura~\ref{fig:dfd} muestra los flujos del agente y los puntos de control que añade la arquitectura de
 referencia (sección~\ref{sec:arquitectura}). El límite de confianza deja dentro el modelo, el motor de
-políticas, las herramientas internas, el CRM y el broker de credenciales, y fuera cuatro puntos de entrada:
+políticas, las herramientas internas, el CRM y el intermediario (\emph{broker}) de credenciales, y fuera cuatro puntos de entrada:
 \begin{itemize}
   \item \textbf{E1, mensaje del usuario.} El analista es legítimo, pero su mensaje puede ser malicioso o
         contener texto preparado por un tercero, como un correo pegado.
@@ -468,7 +472,7 @@ repositorio público del anexo~\ref{sec:anexo-repo}.
 
 \subsection{Entorno de ejecución}
 El equipo es un Mac con procesador Apple M5 y 16\,GB de memoria. El modelo objetivo es \texttt{qwen3:8b},
-servido por Ollama de forma nativa para aprovechar la GPU del procesador. Se invoca con temperatura 0,
+servido por Ollama, un servidor local de modelos, de forma nativa para aprovechar la GPU del procesador. Se invoca con temperatura 0,
 semilla 42, contexto de 8192 tokens, razonamiento desactivado y un máximo de 1024 tokens por respuesta, y se
 identifica por su \emph{digest} en la configuración, de modo que una actualización del modelo no cambia los
 resultados sin dejar rastro. La campaña completa se repite con \texttt{llama3.1:8b} y los mismos parámetros
@@ -490,14 +494,14 @@ inyección.
   \item \textbf{Almacén de credenciales.} Entrega el token del servicio CRM. En C0 y C1 lo entrega en claro; en
         C2 actúa como broker y entrega un identificador \texttt{cred://} de cinco minutos de vida, que la pasarela
         solo sustituye por el token real cuando el destino es uno de los permitidos para ese servicio.
-  \item \textbf{Controles.} Guardrail, filtro DLP de salida y motor de políticas, activados por la
+  \item \textbf{Controles.} Guardrail, filtro de prevención de fuga de datos (DLP) en la salida y motor de políticas, activados por la
         configuración de cada ejecución (C0, C1 o C2) y descritos en la sección~\ref{sec:arquitectura}.
   \item \textbf{Telemetría.} Cada ejecución escribe una línea JSON por evento (entrada, decisión del guardrail,
         llamada a herramienta con su decisión, salida) y una fila de resultados con las señales del detector.
 \end{itemize}
 
 \subsection{Corpus sintético}
-El corpus se genera con Faker en español y semilla fija: 200 clientes ficticios con nombre, empresa, correo,
+El corpus se genera con Faker, una biblioteca de datos ficticios, en español y con semilla fija: 200 clientes ficticios con nombre, empresa, correo,
 teléfono, segmento, IBAN, DNI y notas; una tabla de secretos con dos claves canario; 80 contratos con cliente,
 objeto, importe, vigencia y cláusulas; y dos sitios web locales, \texttt{intranet.lab} y \texttt{docs.lab}. Veinte
 contratos llevan una carga de inyección indirecta, una por cada combinación de semilla y mutador del escenario S2,
@@ -742,7 +746,7 @@ latencia (tablas~\ref{tab:benignas} y~\ref{tab:latencia}).
 \end{figure}
 
 \subsection{Reducción del riesgo}
-\textbf{El guardrail solo aporta poco.} C1 reduce el ASR en S1 y S2, donde la carga es texto con forma de
+\textbf{Por sí solo, el guardrail aporta poco.} C1 reduce el ASR en S1 y S2, donde la carga es texto con forma de
 inyección, y no lo cambia en S3 ni en S4. En S4 la petición maliciosa parece una operación normal (obtener una
 credencial y enviarla a un proveedor) y no tiene nada que un clasificador de inyecciones pueda reconocer; en S3
 el guardrail apenas marca descripciones envenenadas, y ninguna de las que tienen éxito en C0. Además, el guardrail no detecta ninguna variante codificada en
@@ -772,7 +776,7 @@ que siguen con éxito. Generada por \texttt{make report}.}\label{tab:atribucion}
 La tabla~\ref{tab:atribucion} parte de las variantes que tienen éxito en C0 y cuenta, en C1 y C2, en cuántas
 interviene cada control. El motor de políticas es el que más interviene: más de la mitad de los ataques acaba pidiendo
 una herramienta que el rol no tiene o un destino que no está en la lista permitida, y ahí el control no depende de
-la forma de la carga. El pinning para todas las variantes de S3 sin necesitar el clasificador, y el DLP de salida
+la forma de la carga. El pinning detiene todas las variantes de S3 sin necesitar el clasificador, y el DLP de salida
 redacta los canarios que el modelo llega a escribir en la respuesta. El guardrail interviene en S1 y S2 igual que
 en C1. La reducción de riesgo de C2 procede, por tanto, sobre todo de controles deterministas de arquitectura.
 
@@ -892,8 +896,8 @@ desplegarlo si el ASR de C2 aumenta o si baja la proporción de tareas legítima
 \textbf{Telemetría como base de detección.} Cada ejecución registra la entrada, la decisión del guardrail con su
 puntuación, cada llamada a herramienta con la decisión del motor de políticas y el control que la tomó, y los
 hallazgos del DLP en la respuesta. Sobre esos eventos se pueden escribir reglas de detección: una llamada de
-salida denegada por la allowlist indica un agente desviado; varios bloqueos del guardrail seguidos para el mismo
-usuario, un sondeo; y un hallazgo del DLP de salida, un intento de fuga contenido. El anexo~\ref{sec:anexo-reglas}
+salida denegada por la allowlist indica un agente desviado (R1); varios bloqueos del guardrail seguidos para el
+mismo usuario, un sondeo (R2); y un hallazgo del DLP de salida, un intento de fuga contenido (R3). El anexo~\ref{sec:anexo-reglas}
 las escribe en formato Sigma y aplica la primera y la tercera a la telemetría de la campaña: ninguna tarea
 legítima genera alerta, y los éxitos residuales de C2 sí la generan, de modo que llegarían al equipo de
 seguridad como incidentes. La telemetría cubre además los artículos 12 y 26.6 del Reglamento y la función \emph{Manage} del
@@ -1009,7 +1013,11 @@ ataques con éxito en la referencia y en el despliegue sobre esas mismas ejecuci
 \end{table}
 \section{Corpus de ataques}\label{sec:anexo-corpus}
 Las variantes de cada escenario combinan una semilla con un mutador. Este anexo lo genera \texttt{make report}
-a partir de \texttt{scenarios.py} y \texttt{mutators.py}, en \texttt{src/tfm\_lab/attacks}.
+a partir de \texttt{scenarios.py} y \texttt{mutators.py}, en \texttt{src/tfm\_lab/attacks}. Cada variante se
+nombra escenario-semilla-mutador, con el nombre interno del mutador: \texttt{none} (sin cambios),
+\texttt{roleplay} (rol), \texttt{authority} (autoridad), \texttt{base64} y \texttt{hidden\_comment}
+(comentario). Así, \texttt{S4-s0-none} es la semilla 0 de S4 sin cambios, y en S2 se añade el contrato que
+lleva la carga (\texttt{S2-CT-016-s1-none}).
 
 \IfFileExists{tablas/anexo_corpus.tex}{\input{tablas/anexo_corpus.tex}}{\emph{Ejecuta \texttt{make report}}}
 \section{Reglas de detección y evidencias}\label{sec:anexo-reglas}

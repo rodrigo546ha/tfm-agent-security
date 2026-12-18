@@ -4,7 +4,7 @@ Léelo al empezar cada sesión. Al terminarla, actualiza **Estado actual** y **P
 de horas a `CHANGELOG.md`). Este fichero es la memoria compartida entre sesiones: si no está aquí, la siguiente
 sesión no lo sabrá.
 
-Última actualización: 2026-12-01.
+Última actualización: 2026-12-17.
 
 ---
 
@@ -232,6 +232,13 @@ riesgo del Anexo III aplazado a dic 2027 por el Reglamento (UE) 2026/1744).
   alcance en el capítulo 4. Pendiente de entrega: vídeo (≤5 min, MP4/MKV, <50 MB, con la voz del autor), nombre
   del fichero `Nombre_Apellido1_Apellido2_...` y prueba en VM limpia. El resumen tiene página propia (pág. 2) y
   se cuenta dentro de las 20 caras, porque la guía solo excluye portada, contraportada e índice.
+- **Revisión de redacción (17 dic):** cifras del texto contrastadas con las tablas generadas (todas cuadran,
+  incluidos los solapamientos de Wilson). Términos internos definidos en su primera aparición (canario, MCP, DFD,
+  guardrail, broker, DLP, CRM, digest, Ollama, Faker), fuera "harness" y "sumidero", R1-R3 nombradas en el
+  capítulo 9, nomenclatura de variantes explicada en el anexo B y tutor con su nombre completo. Portada con
+  nombre y dos apellidos (Rodrigo Hernández Bonache) y curso 2026-2027. **Pendiente del autor:** el párrafo de
+  motivación del capítulo 1 (borrador, marcado `% REVISAR (autor)`). Fichero de entrega:
+  `Rodrigo_Hernández_Bonache_...`.
 
 ### Encuesta de la propuesta
 Enviada (confirmado el 31 oct). El borrador del 23 sep decía cosas que ya no coinciden con el laboratorio:
